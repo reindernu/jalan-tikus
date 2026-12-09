@@ -1,0 +1,11 @@
+name: jalan-tikus
+type: laravel
+docroot: api/public
+php_version: "8.4"
+webserver_type: nginx-fpm
+nodejs_version: "24"
+database:
+  type: postgres
+  version: "18"
+composer_version: "2"
+composer_root: api
