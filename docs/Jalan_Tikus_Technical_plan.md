@@ -2,6 +2,8 @@
 
 Nov 30, 2026 · @Reinder
 
+> **Changed 11 Dec 2026.** Aligned with the project-kit (docs/architecture.md). `app/Domains/` (plural), `DataTransferObjects/`, `Queries/`, `Http/Controllers/`, `Http/Resources/V1/`, `Routes/api.php`, `Providers/` per domain. `Shared` domain added (`BaseData`, `BaseModel`, `BaseAction`, `ProblemDetails`). Media moved into the app as a domain. Policy check is the first line of `handle()`, not the controller; controller is three steps: DTO → action/query → Resource. Roles: `super-admin` and `admin`. Queue worker from step 1c.
+
 > **Changed 2 Dec 2026 (later).** The rider app is now a standalone Quasar SPA (Vue 3, TypeScript) over a JSON API, replacing Inertia, for a real app feel and a path to Capacitor. Inertia, Ziggy, `vite-plugin-pwa` and `laravel-vue-i18n` are out; Sanctum, Pinia, Vue Query and `vue-i18n` are in. Field rules now live in the DTO (no FormRequests, no `spatie/laravel-data` for now), controllers follow a four-step contract, and TypeScript types are hand-written. Filament keeps its role: content creation and editing, plus moderation. The repository layout and the login hand-off are proposals to settle in the skeleton step. Nothing is built yet, so these are design rules.
 
 > **Changed 7 Dec 2026.** Build step 1 is now deploy first: a blank rider page on staging (`jalan-tikus-staging.balicompass.net`) and production (`jalan-tikus.balicompass.net`), Filament login and CI, before any map work. Environments, CSP and Filament paths added to Hosting. Proposals, not yet confirmed: the Sanctum login hand-off is settled in the Access step instead of the skeleton, and backups with a restore test come before own items (step 6). Nothing is built yet, so these are design rules.
@@ -62,7 +64,7 @@ The rider PWA talks to the Laravel API; Reinder uses the Filament admin in the s
 | `filament/filament` | Admin | Pilot |
 | `spatie/laravel-medialibrary` (+ wrapper) | Files, collections, conversions | Pilot |
 | `spatie/laravel-translatable` | Translatable jsonb fields | Pilot |
-| `spatie/laravel-permission` | Admin and staff roles | Pilot |
+| `spatie/laravel-permission` | Roles: `super-admin` and `admin` | Pilot |
 | `spatie/laravel-backup` | Backups to Backblaze | Pilot |
 | `spatie/laravel-sluggable` | Slugs | Pilot |
 | `spatie/laravel-activitylog` | Moderation and admin history | Pilot |
@@ -79,6 +81,8 @@ The rider PWA talks to the Laravel API; Reinder uses the Filament admin in the s
 
 No package needed: magic links (`login_tokens` + signed route), voice recording (`MediaRecorder`), Google Maps link parsing (HTTP client + regex). Read EXIF with `exifr` **before** shrinking a photo in the browser, because shrinking strips it. iPhone has no Background Sync, so the upload queue in IndexedDB retries when the app is back online.
 
+**Note:** Kit core Location is not used. Geography is a business domain built on PostGIS via `clickbar/laravel-magellan`.
+
 ## Code architecture
 
 Domain-oriented (DDD-lite): business logic lives in plain action classes inside domains; controllers, Filament pages, jobs and commands only call them.
@@ -87,22 +91,24 @@ Domain-oriented (DDD-lite): business logic lives in plain action classes inside 
 
 ```
 app/
-  Domain/
+  Domains/
+    Shared/       BaseAction, BaseData, BaseModel, ProblemDetails
     Expedition/   Expedition, StorybookNode, ExpeditionWaypoint, Kit
     Geography/    Region, Waypoint, region lookup (PostGIS)
     Story/        Story
     Entry/        Entry, moderation, reports, views, placement
     Visit/        Visit, CheckIn
-    Identity/     User, magic links, social login, consents, joining a kit
-      each domain: Models/ Actions/ Data/ Enums/ Policies/ Events/ QueryBuilders/
-  Http/
-    Api/V1/       Controllers (one per resource) and Resources: policy check, DTO::fromRequest(), call the action, return the Resource
+    Identity/     User, magic links or login codes, social login, consents
+    Media/        Reinder's wrapper around spatie/laravel-medialibrary
+      each domain: Models/ Actions/ DataTransferObjects/ Enums/ Policies/ Events/ Listeners/ Queries/ Http/Controllers/ Http/Resources/V1/ Routes/api.php/ Providers/
   Filament/       Admin resources and pages: call domain actions, no logic of their own
-packages/
-  media/          Reinder's wrapper around spatie/laravel-medialibrary
 ```
 
-**One request path:** route → controller → policy check → `Dto::fromRequest()` (validates against the DTO's `rules()`) → action `handle(Dto, Actor)` (checks business rules) → models → JSON Resource. Filament pages skip the controller and call `handle()` directly.
+Note: JoinKit is an Expedition action, triggered by an Identity event after login.
+
+**One request path:** route → controller → `Dto::fromRequest()` (validates against the DTO's `rules()`) → action or query `handle(Dto, Actor)` (policy check is first, then business rules) → models → JSON Resource. Filament pages skip the controller and call `handle()` directly.
+
+**Dependency order (proposal, enforced by arch tests):** Entry → Visit, Expedition, Geography, Identity. Visit → Geography, Identity. Expedition → Geography, Story, Identity. Geography and Story → Identity or Shared only. Identity → Shared only.
 
 **Decision (2 Dec 2026): plain action classes, no `lorisleiva/laravel-actions` for now.**
 
@@ -119,22 +125,22 @@ Reasoning:
 
 **House rules**
 
-1. An action has one public method, `handle(Dto, Actor)`. No `__invoke`.
+1. An action has one public method, `handle(Dto $dto, User $actor)`. No `__invoke`.
 2. `handle()` and what it calls know nothing about HTTP: no request, no response, no session, no `auth()`. The actor is passed in.
-3. Policy checks and DTO building (`Dto::fromRequest()`, which validates against the DTO's `rules()`) stay in the controller. Business rules are checked in `handle()`. Policies live in their domain.
+3. The policy check is the first line of `handle()`: `Gate::forUser($actor)->authorize(...)`. The controller builds the DTO, calls the action or query, and returns the Resource. Exception: a Query that reads only the actor's own data (e.g. `MeQuery`) needs no policy check. Policies live in their domain.
 4. Filament pages, jobs and commands call the same `handle()`. No second code path.
-5. Queries live in custom QueryBuilders (`Entry::query()->sharedInRegion($region)`), not as scopes stuffed into models.
+5. Queries live in custom QueryBuilders (`Entry::query()->sharedInRegion($region)`), not as scopes stuffed into models. **Open point:** Kit has Queries/ for read use cases, no QueryBuilders folder. Decide: add QueryBuilders/ to the kit's allowed folders.
 6. Domains talk through actions and events, never through each other's internals (e.g. `EntryApproved` → notification).
 7. API responses are Resources. The app's TypeScript types are hand-written next to the typed client, one file per Resource, and each Resource has a Pest shape test that catches drift. Generated response types (Scramble, responses only) are evaluated once the first endpoints exist.
 8. Don't add `AsAction` or the package until the same operation is regularly needed from three entry points and the wrapper classes start repeating.
 9. If you convert, do it one action at a time: add the trait and an `asController()` that builds the DTO with `Dto::fromRequest()`, checks the policy and calls `handle()`. Then repoint that one route and delete the controller method. Plain and converted actions can coexist.
-10. One controller per resource, with a method per endpoint. Every method does four things in order: policy check, `Dto::fromRequest()`, one action's `handle()`, return a Resource. No inline `validate()` and no FormRequests (arch-tested).
+10. One controller per resource, with a method per endpoint. Every method does three things in order: `Dto::fromRequest()`, one action's or query's `handle()`, return a Resource. No inline `validate()` and no FormRequests (arch-tested).
 11. Field rules live only in the DTO's `rules()`. Other callers (jobs, imports, actions called from Filament) use `Dto::fromArray()`; PATCH uses `Dto::validateSubset()`.
 12. Filament may write pure content models directly (expeditions, regions, waypoints, content), with Filament's own form validation. Anything with business rules goes through an action: moderation (approve, reject, re-check), kit codes, and everything riders create through the API. Riders create items in the app; Filament only moderates them.
 
 **Example actions:** `JoinKit`, `SendMagicLink`, `RecordCheckIn`, `RecordVisit`, `SubmitEntry`, `PlaceEntry`, `ShareEntry`, `ApproveEntry`, `RejectEntry`, `ReportEntry`, `ParseMapsLink`, `ConvertVoiceMemo`, `ExtractExif`, `ExpireTips`.
 
-**Packages for this:** none beyond the list above. DTOs use an own `BaseData` (readonly, built by reflection, with `fromRequest()`, `fromArray()` and `validateSubset()`), which could be shared with VillaOps as a small package. `spatie/laravel-data` and `spatie/laravel-typescript-transformer` are deferred. Revisit them if inputs become deeply nested, name mapping gets heavy, or generated TypeScript types from objects become worth the dependency.
+**Packages for this:** none beyond the list above. DTOs use `BaseData` from the kit (`Shared` domain), with `fromRequest()` (validates via `Validator::make`), `fromArray()` and `validateSubset()`. `spatie/laravel-data` and `spatie/laravel-typescript-transformer` are deferred. Revisit them if inputs become deeply nested, name mapping gets heavy, or generated TypeScript types from objects become worth the dependency.
 
 ## Access and login
 
@@ -142,7 +148,7 @@ The kit code unlocks an expedition; the login ties a rider's items to them.
 
 1. Rider scans the QR code in the kit (URL with the kit code).
 2. The app asks them to log in: **Google**, **Facebook** or **email magic link**.
-3. The kit is linked to their account. A kit allows a set number of riders (e.g. 2).
+3. The kit is linked to their account: Identity dispatches an event after login; a listener in the Expedition domain calls `JoinKit` with the kit code. A kit allows a set number of riders (e.g. 2).
 4. Next time, on any device, they log in the same way and see their items again.
 
 **Magic link:** a signed URL, single use, expires after about 15 minutes, sent via Brevo.
@@ -270,14 +276,15 @@ Main entities for the pilot. Translatable text fields are marked (T).
 
 | Topic | Decision |
 | --- | --- |
-| Server | Own VPS (Ubuntu 24.04, PHP 8.4), separate site and database |
+| Server | Own VPS (Ubuntu 24.04, PHP ^8.4), separate site and database |
 | Layout (proposal) | One repository with `api/` (Laravel, Filament) and `pwa/` (Quasar), one web address: Nginx passes `/api` and the admin to Laravel and serves the built PWA for everything else, as in VillaOps. The exact path list for Laravel (`/api`, `/admin`, Filament and Livewire assets) comes from a Claude Code report after Filament is installed; Filament on a third subdomain is the alternative |
-| Environments | Staging `jalan-tikus-staging.balicompass.net` and production `jalan-tikus.balicompass.net`, each with its own database. Release folders under `/var/www/jalan-tikus/{staging,production}`, deploys started by hand in GitHub, as in VillaOps (proposal). One OS user `reinder` with `www-data` as group on storage (proposal) |
+| Environments | Staging `jalan-tikus-staging.balicompass.net` (Nginx basic auth + `noindex`; `/api/`, `/manifest.json` and `/icons/` excluded from basic auth) and production `jalan-tikus.balicompass.net`, each with its own database. Release folders under `/var/www/jalan-tikus/{staging,production}`, deploys started by hand in GitHub, as in VillaOps (proposal). One OS user `reinder` with `www-data` as group on storage (proposal) |
 | CSP (proposal) | On the PWA paths only, not on `/admin` (Filament needs inline scripts and styles; unverified). If it needs more than 3 rounds of fine-tuning on staging, remove it |
 | Media storage | On the VPS disk first; move to Backblaze B2 (S3-compatible) when it grows, via Laravel's filesystem config |
 | Backups | Daily database and media backups to Backblaze, encrypted, production only. Set up with a restore test before own items (step 6), because real rider data starts there (proposal) |
 | Email | Brevo SMTP now, Amazon SES later |
-| Queue | Laravel queue worker (Supervisor) for ffmpeg conversion, image processing, emails |
+| Queue | Laravel queue worker (Supervisor), from step 1c (kit default, database driver); handles ffmpeg conversion, image processing, emails |
+| Access | Riders: no password; magic link or Google/Facebook login via Sanctum tokens. Admins: Filament password login (session) |
 | Privacy | Privacy statement; private by default; shared items without exact location or EXIF; export and account deletion on request |
 | Consent | Per item for sharing; written consent for every local contributor |
 
@@ -285,7 +292,7 @@ Main entities for the pilot. Translatable text fields are marked (T).
 
 Each step ends with something you can use or test.
 
-1. **Skeleton and deploy (deploy first):** Laravel API, Filament with one admin, Quasar PWA shell, PWA install, CI, deploy to staging and production. `BaseData` with its arch tests and the Sanctum login hand-off are not in the skeleton; `BaseData` is built with the first endpoint that needs a DTO, the hand-off in step 4 (proposal).
+1. **Skeleton and deploy (deploy first):** Laravel API, Filament with one admin, Quasar PWA shell, PWA install, CI, deploy to staging and production. The `Shared` domain (`BaseData`, `BaseModel`, `BaseAction`, `ProblemDetails`) and arch tests are part of the skeleton. The Sanctum login hand-off is settled in step 4 (proposal).
 2. **Content in the admin:** expeditions, regions (GeoJSON import), waypoints, story chapters. Enter the Mountain to Sea content.
 3. **Map:** MapLibre with a placeholder base (OpenStreetMap), regions and waypoints. Swap in the hand-drawn tiles when the illustration is ready.
 4. **Access:** kit codes + QR, magic link, Google login. Facebook after.

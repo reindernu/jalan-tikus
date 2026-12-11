@@ -2,6 +2,8 @@
 
 Nov 30, 2026 · @Reinder
 
+> **Changed 11 Dec 2026.** Aligned with the project-kit (docs/architecture.md). `users.country` → `country_code char(2)`; `active boolean` added. Roles: `super-admin` and `admin`; riders have no role. `login_tokens.kit_id` → `kit_code varchar nullable` (no FK). `password_reset_tokens` kept by the kit (nothing uses it). Conventions updated: BaseModel (HasUuids), StoresDatesInUtc, starter migrations use `timestampsTz`. Added-by-packages section: `personal_access_tokens` and `activity_log` with uuid morphs.
+
 ## Overview and conventions
 
 18 own tables in three layers, plus the tables spatie/laravel-permission and Laravel add. Geography and content are global and reusable; structure is per expedition; riders add entries on top.
@@ -15,8 +17,8 @@ Nov 30, 2026 · @Reinder
 **Conventions**
 
 - **Database:** PostgreSQL + PostGIS. Geography columns use SRID 4326, with a GiST index.
-- **Primary keys:** `uuid` everywhere (Laravel `HasUuids`, time-ordered v7).
-- **Timestamps:** `timestamptz`. `created_at` / `updated_at` on every table unless noted.
+- **Primary keys:** `uuid` everywhere through `BaseModel` (`HasUuids`, time-ordered v7).
+- **Timestamps:** `timestamptz`. `created_at` / `updated_at` on every table unless noted. Dates stored in UTC through `StoresDatesInUtc`. Starter migrations use `timestampsTz` (PostgreSQL-only project).
 - **Soft deletes** (`deleted_at`) on content: expeditions, regions, waypoints, stories, entries, users.
 - **Translatable fields** are `jsonb` (spatie/laravel-translatable), marked **(T)**. English first.
 - **Enums** as `varchar` + PHP backed enums, so adding a value needs no migration.
@@ -187,7 +189,8 @@ Riders, admins and staff (roles via spatie).
 | email | varchar unique |  |
 | email\_verified\_at | timestamptz, nullable | Set by magic link or social login |
 | phone | varchar, nullable |  |
-| country | char(2), nullable |  |
+| country\_code | char(2), nullable |  |
+| active | boolean, default true |  |
 | locale | varchar(5), default `en` |  |
 | password | varchar, nullable | Only for admin/staff |
 | google\_id, facebook\_id | varchar unique, nullable | Socialite |
@@ -300,18 +303,19 @@ Single-use magic links. A signed URL alone can't be made single-use, so the toke
 | id | uuid PK |  |
 | email | varchar | User may not exist yet |
 | token\_hash | varchar unique | SHA-256 of the token in the link |
-| kit\_id | uuid FK, nullable | Kit scanned before login, linked after |
+| kit\_code | varchar, nullable | Kit code scanned before login; no FK |
 | expires\_at | timestamptz | \~15 minutes |
 | used\_at | timestamptz, nullable |  |
 | created\_at | timestamptz |  |
 
 ### Added by packages
 
-- **spatie/laravel-permission:** `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`. Roles: `admin`, `staff`. Set the morph key type to uuid in its config.
-- **Laravel:** `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`. No `password_reset_tokens` needed: riders have no password, and admins can use a magic link too.
+- **spatie/laravel-permission:** `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`. Roles: `super-admin`, `admin`. Riders have no role. Morph key set to `model_uuid` (uuid) in config.
+- **Laravel Sanctum:** `personal_access_tokens` with `uuidMorphs('tokenable')`.
+- **Laravel:** `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`. The kit creates `password_reset_tokens` and it stays in place; nothing in this app uses it.
 
 * **spatie/laravel-medialibrary:** `media` (above).
-* **spatie/laravel-activitylog:** `activity_log`, the history of moderation and admin changes (who approved what, when). Replaces a custom moderation log.
+- **spatie/laravel-activitylog:** `activity_log` with `uuidMorphs('subject')` and `uuidMorphs('causer')`. History of moderation and admin changes (who approved what, when). Replaces a custom moderation log.
 
 ## Rules enforced in the app or database
 

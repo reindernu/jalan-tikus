@@ -2,6 +2,8 @@
 
 Nov 30, 2026 · @Reinder
 
+> **Changed 11 Dec 2026.** Aligned with the project-kit (docs/architecture.md). Step 1a done (feature/skeleton). Kit steps 02 (Shared domain + structure), 03 (quality, Larastan, CI) and 04 (Identity, no password login in the API) done on feature/align-project-kit. 1c remains. CI now runs Pest with a PostgreSQL service. Step 4: JoinKit is an Expedition action triggered by an Identity event; login_tokens.kit_code is varchar (no FK). Before step 6: kit step 06 (backup + Healthchecks ping + restore test); Sentry stays at step 10. Open points added: QueryBuilders folder, PostGIS on Apple Silicon, Filament 5 plugin compatibility, iOS PWA deep-link for magic link.
+
 > **Changed 7 Dec 2026.** Aligned with the Technical plan of 2 Dec: the rider app is a Quasar SPA over `/api/v1` with Sanctum, not Inertia; `vite-plugin-pwa` and `laravel-data` are out. Step 1 is now deploy first (blank page on staging and production, Filament login, CI), the map comes later. Hosts: `jalan-tikus-staging.balicompass.net` and `jalan-tikus.balicompass.net`. Items marked (proposal) are not yet confirmed; they are listed under Open points.
 
 ## How to use this plan
@@ -27,9 +29,9 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 
 - Hosts: staging `jalan-tikus-staging.balicompass.net`, production `jalan-tikus.balicompass.net`. Each has its own database.
 - By hand first, no prompt: private GitHub repo with `main` and `dev` pushed and the default branch set (manual deploy buttons need the workflows there); DNS records for both hosts; a database and user per environment; `/var/www/jalan-tikus/{staging,production}`; Nginx server blocks and the certificate. Before that, check whether a certificate already covers these hosts and whether an existing `balicompass.net` Nginx block (wildcard or catch-all) would catch them. Do not touch other sites.
-- Three sub-steps, each on its own branch off `dev`, prompt limit 10 in total (proposal): **1a skeleton** (3 prompts), **1b CI** (2), **1c deploy** (5).
-- Contents 1a: Laravel `api/` on PHP 8.4, PostgreSQL (DDEV locally), Filament with one seeded admin user, Quasar CLI `pwa/` shell in PWA mode (blank page), Pest, Pint, Larastan, ESLint, `vue-tsc`, English lang files. The domain folders are created when used. No `BaseData`, no Sanctum, no domain code and no tables yet. PostGIS: report whether it works in DDEV, create nothing.
-- Contents 1b: `ci.yml` (`composer check`, `npm run check`, app build) and `security-audit.yml`. No Pest or Playwright in CI.
+- Three sub-steps: **1a skeleton** (done: feature/skeleton + kit steps 02, 03, 04 on feature/align-project-kit), **1b CI** (done on feature/align-project-kit), **1c deploy** (remains: kit steps 07 server by hand + 08 deploy). The prompt limit for step 1 is decided in the 1c spec.
+- Contents 1a: Laravel `api/` on PHP ^8.4, PostgreSQL (DDEV locally), Filament with one seeded admin user, Quasar CLI `pwa/` shell in PWA mode (blank page), `Shared` domain (`BaseData`, `BaseModel`, `BaseAction`, `ProblemDetails`), `Identity` domain (no password login in the API), Pest, Pint, Larastan, ESLint, `vue-tsc`, English lang files. PostGIS: config in place (postgresql-18-postgis-3); fails on Apple Silicon (see Open points).
+- Contents 1b: `ci.yml` (`composer check`, Pest with a PostgreSQL service, `npm run check`, app build) and `security-audit.yml`. No Playwright in CI.
 - Contents 1c: `release.sh`, Nginx configs, manual staging and production workflows, one scheduler cron line per environment.
 - Questions for you first: the repo as one repo with `api/` and `pwa/` (proposal, as in VillaOps), and whether Claude Code creates `CLAUDE.md`, `docs/`, `deploy/` and the four workflow files. All are new files, so you decide.
 - Done when: both hosts show a blank rider page over HTTPS, the page installs to the home screen, an installed app picks up an update, you can log in to Filament on both, and CI is green.
@@ -51,8 +53,8 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 
 **Step 4. Access.** A kit code unlocks the expedition and riders log in.
 
-- Contents: kit codes and printable QR in the admin, `JoinKit`, magic link (`login_tokens`, signed route, 15 minutes, single use, Brevo), Google login with Socialite, max riders per kit.
-- The Sanctum login hand-off (login ends with a token for that device, via a short-lived one-time code) is settled in this step's spec, not in step 1 (proposal). `BaseData` is built with the first endpoint that needs a DTO.
+- Contents: kit codes and printable QR in the admin, `JoinKit` (Expedition action triggered by an Identity event after login), magic link (`login_tokens` with `kit_code varchar` nullable, no FK; signed route, 15 minutes, single use, Brevo), Google login with Socialite, max riders per kit.
+- The Sanctum login hand-off (login ends with a token for that device, via a short-lived one-time code) is settled in this step's spec, not in step 1 (proposal).
 - Not yet: Facebook (needs a Meta app and a privacy policy URL).
 - Done when: you scan a QR, log in with Google or email, and see the expedition on a second device.
 
@@ -67,7 +69,7 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 
 **Step 6. Own items.** Riders add photos, voice memos and notes, and see them on the map.
 
-- Before this step (proposal): backups to Backblaze with `spatie/laravel-backup`, encrypted, with a restore test on a scratch database and folder, because real rider photos start here. Production only. Needs a new private Backblaze bucket.
+- Before this step: kit step 06 — backups to Backblaze with `spatie/laravel-backup` (encrypted) and a Healthchecks.io ping, with a restore test on a scratch database and folder, because real rider photos start here. Production only. Needs a new private Backblaze bucket. Sentry stays at step 10.
 - Also before this step: the queue worker under Supervisor for the ffmpeg job.
 - Contents: Media wrapper inside the app, `SubmitEntry`, EXIF read in the browser before shrinking (`exifr`, `browser-image-compression`), `MediaRecorder` voice memos, ffmpeg conversion to m4a as a job, upload queue in IndexedDB (`idb-keyval`).
 - Placement, in order: EXIF location, the app's check-in log, then by hand (map tap, region, or pasted Google Maps link via `ParseMapsLink`).
@@ -115,3 +117,7 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Step 8: Tip model versus `entries` in the schema.
 - Before step 3: OpenStreetMap tile policy and offline tile caching.
 - Hand-drawn tiles: who prepares the georeferenced illustration, and when.
+- QueryBuilders folder: kit has Queries/ for read use cases; no QueryBuilders folder in the kit pattern. Decide: add QueryBuilders/ to the kit's allowed folders.
+- PostGIS in DDEV on Apple Silicon: postgresql-18-postgis-3 fails to load (undefined symbol heap_datum_check), works in CI. To be solved before step 2.
+- Filament 5 plugin compatibility: verify filament-shield (bezhansalleh), translatable plugin and map-picker (dotswan) before step 2.
+- Login method for riders: social plus either a magic link or an emailed 6-digit code. On iOS an installed PWA does not share storage with Safari, so a link opened from Mail may not reach the installed app (unverified; test on an iPhone before step 4).
