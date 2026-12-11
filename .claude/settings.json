@@ -5,7 +5,9 @@
       "Read(**/.env.*)",
       "Bash(git push*)",
       "Bash(git add -A*)",
-      "Bash(git add .*)",
+      "Bash(git add --all*)",
+      "Bash(git add .)",
+      "Bash(git add ./*)",
       "Bash(*migrate:fresh*)",
       "Bash(*db:wipe*)",
       "Bash(*truncate*)"
