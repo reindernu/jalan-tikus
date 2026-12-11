@@ -1,0 +1,92 @@
+# Source: VillaOps .github/workflows/ci.yml (composer check, npm run check, build),
+# plus Pest against a real database (decision: Pest in CI on every push).
+# pwa variant; PostGIS enabled.
+name: CI
+
+on:
+  push:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:18-3.6
+        env: { POSTGRES_DB: testing, POSTGRES_USER: test, POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: testing
+      DB_USERNAME: test
+      DB_PASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+
+      # Private Composer package over SSH (VillaOps): uncomment and add secret COMPOSER_DEPLOY_KEY.
+      # - name: Set up SSH for private Composer package
+      #   run: |
+      #     mkdir -p ~/.ssh && chmod 700 ~/.ssh
+      #     printf '%s\n' "${{ secrets.COMPOSER_DEPLOY_KEY }}" > ~/.ssh/composer_key && chmod 600 ~/.ssh/composer_key
+      #     printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C8okz4Il28zxGHSe' >> ~/.ssh/known_hosts
+      #     printf 'Host github.com\n  IdentityFile ~/.ssh/composer_key\n  StrictHostKeyChecking yes\n' >> ~/.ssh/config && chmod 600 ~/.ssh/config
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+          extensions: pdo_pgsql, intl, zip, gd, bcmath
+
+      - name: Prepare .env and cache directory
+        working-directory: api
+        run: |
+          cp .env.example .env
+          mkdir -p bootstrap/cache
+
+      - name: Install dependencies
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction
+
+      - name: App key
+        working-directory: api
+        run: php artisan key:generate
+
+      - name: Run composer check
+        working-directory: api
+        run: composer check
+
+      - name: Pest
+        working-directory: api
+        run: vendor/bin/pest
+
+  pwa:
+    name: PWA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        working-directory: pwa
+        run: npm ci
+      - name: Install src-pwa dependencies
+        working-directory: pwa/src-pwa
+        run: npm ci
+      - name: Check
+        working-directory: pwa
+        run: npm run check
+      - name: Build
+        working-directory: pwa
+        run: npm run build
