@@ -1,0 +1,39 @@
+# Source: VillaOps .syncignore. Used by the deploy workflows: rsync --exclude-from=.syncignore.
+# NEVER use --delete-excluded with rsync when using this file.
+
+.git
+.ddev
+.claude
+.github
+node_modules
+vendor
+.env
+.env.*
+env-*
+auth.json
+
+# Laravel runtime directories
+api/storage/app/public
+api/storage/framework/cache
+api/storage/framework/sessions
+api/storage/framework/testing
+api/storage/framework/views
+api/storage/logs
+api/bootstrap/cache
+api/bootstrap/ssr
+api/public/hot
+api/public/storage
+api/public/build
+
+# Build output is made on the server
+pwa/dist
+
+# Logs
+logs
+*.log
+
+# Tests and docs (not needed on the server)
+api/tests
+pwa/tests
+docs
+kit

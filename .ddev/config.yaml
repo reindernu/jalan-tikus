@@ -7,6 +7,7 @@ nodejs_version: "24"
 database:
   type: postgres
   version: "18"
+dbimage_extra_packages: [postgresql-18-postgis-3]
 composer_version: "2"
 composer_root: api
 web_extra_daemons:

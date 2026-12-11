@@ -6,7 +6,7 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "filament/filament": "^5.12",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
@@ -22,6 +22,7 @@
         "nunomaduro/collision": "^8.6",
         "pestphp/pest": "^5.4",
         "pestphp/pest-plugin-laravel": "^5.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpunit/phpunit": "^13.0"
     },
     "autoload": {
@@ -38,11 +39,12 @@
     },
     "scripts": {
         "lint": "pint --test",
+        "fix": "pint",
         "stan": "phpstan analyse --memory-limit=1G",
         "check": [
             "@lint",
             "@stan",
-            "composer audit"
+            "@composer audit"
         ],
         "setup": [
             "composer install",
@@ -87,6 +89,9 @@
     },
     "config": {
         "optimize-autoloader": true,
+        "platform": {
+            "php": "8.4.1"
+        },
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {

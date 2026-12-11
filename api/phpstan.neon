@@ -1,14 +1,15 @@
+# Source: VillaOps api/phpstan.neon, without the domain test exclusions (tests moved to tests/Domains).
 includes:
     - vendor/larastan/larastan/extension.neon
-    - vendor/pestphp/pest/phpstan-pest-extension.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
 
 parameters:
-    level: 6
     paths:
         - app
         - database
         - routes
-        - tests
-    ignoreErrors:
-        - identifier: method.notFound
-          path: tests/Feature
+    level: 6
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true
+    # ignoreErrors re-added in commit 3 once Eloquent models (BaseModel) exist:
+    # - '#.+ return type with generic class .+ does not specify its types: TRelatedModel, TDeclaringModel#'
