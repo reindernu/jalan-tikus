@@ -11,5 +11,6 @@ parameters:
     level: 6
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
-    # ignoreErrors re-added in commit 3 once Eloquent models (BaseModel) exist:
-    # - '#.+ return type with generic class .+ does not specify its types: TRelatedModel, TDeclaringModel#'
+    # TRelatedModel/TDeclaringModel ignore re-enabled once concrete models with Eloquent relations exist:
+    # ignoreErrors:
+    #     - '#.+ return type with generic class .+ does not specify its types: TRelatedModel, TDeclaringModel#'

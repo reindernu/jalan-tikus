@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Identity\Models;
+namespace App\Domains\Identity\Models;
 
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
