@@ -59,6 +59,32 @@ If the failure came before maintenance mode, the live site was never touched.
 
 ## Rollback (code only)
 
+The rollback script lives at `deploy/rollback.sh` inside every release. Run it from the newest release folder on the server:
+
+```bash
+# Find the newest release
+NEWEST=$(ls -1 /var/www/jalan-tikus/<env>/releases | sort | tail -1)
+SCRIPT="/var/www/jalan-tikus/<env>/releases/$NEWEST/deploy/rollback.sh"
+BASE="/var/www/jalan-tikus/<env>"
+
+# List releases and see which is current
+bash "$SCRIPT" "$BASE" <env> list
+
+# Roll back to the previous release (default)
+bash "$SCRIPT" "$BASE" <env>
+
+# Roll back to a specific release
+bash "$SCRIPT" "$BASE" <env> 20261213_120000
+```
+
+The script reloads PHP-FPM, restarts the queue workers, hits `GET /api/up`, and prints the old release, new release and HTTP code. If the health check fails it prints the command to switch back.
+
+**GitHub Actions:** use the **Rollback** workflow (`workflow_dispatch`) in the Actions tab. Choose the environment and optionally a release name (blank = previous). Production rollback must be triggered from `main` or `hotfix/*`.
+
+The database is never rolled back. Migrations must work with the previous release: add first, remove one release later.
+
+**Fallback (manual commands):**
+
 ```bash
 cd /var/www/jalan-tikus/<env>
 ls -1t releases/                                   # pick the previous release
@@ -66,8 +92,6 @@ ln -sfn /var/www/jalan-tikus/<env>/releases/<previous> current_new && mv -T curr
 sudo systemctl reload php8.4-fpm
 cd current/api && php8.4 artisan queue:restart
 ```
-
-The database is never rolled back. Migrations must work with the previous release: add first, remove one release later.
 
 ## Backups
 

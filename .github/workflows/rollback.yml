@@ -1,0 +1,83 @@
+# Source: SSH setup mirrors deploy-staging.yml / deploy-production.yml.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      release:
+        description: 'Release to roll back to (YYYYMMDD_HHMMSS). Leave blank for the previous release.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rollback-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify branch is allowed for production
+        if: inputs.environment == 'production'
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          if [[ "$BRANCH" != "main" && "$BRANCH" != hotfix/* ]]; then
+            echo "ERROR: Production rollback must be triggered from 'main' or a 'hotfix/*' branch. Got: $BRANCH"
+            exit 1
+          fi
+
+      - name: Validate release input
+        if: inputs.release != ''
+        run: |
+          if ! [[ "${{ inputs.release }}" =~ ^[0-9]{8}_[0-9]{6}$ ]]; then
+            echo "ERROR: release must match ^[0-9]{8}_[0-9]{6}$ (got: ${{ inputs.release }})"
+            exit 1
+          fi
+
+      - name: Set host
+        id: host
+        run: |
+          if [ "${{ inputs.environment }}" = "staging" ]; then
+            echo "value=${{ vars.STAGING_HOST }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${{ vars.PRODUCTION_HOST }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ steps.host.outputs.value }}" >> ~/.ssh/known_hosts
+
+      - name: Run rollback script on server
+        run: |
+          ENV="${{ inputs.environment }}"
+          RELEASE="${{ inputs.release }}"
+          HOST="${{ steps.host.outputs.value }}"
+          BASE="/var/www/jalan-tikus/$ENV"
+          NEWEST=$(ssh -i ~/.ssh/deploy_key "reinder@$HOST" "ls -1 '$BASE/releases' | sort | tail -1")
+          [ -n "$NEWEST" ] || { echo "ERROR: no releases found in $BASE/releases"; exit 1; }
+          SCRIPT="$BASE/releases/$NEWEST/deploy/rollback.sh"
+          if [ -n "$RELEASE" ]; then
+            ssh -i ~/.ssh/deploy_key "reinder@$HOST" "bash '$SCRIPT' '$BASE' '$ENV' '$RELEASE'"
+          else
+            ssh -i ~/.ssh/deploy_key "reinder@$HOST" "bash '$SCRIPT' '$BASE' '$ENV'"
+          fi
+
+      - name: On failure
+        if: failure()
+        run: |
+          echo "Rollback failed. Check the SSH output above."
+          echo "The live site may be on the rolled-back release — check HTTP /api/up."
