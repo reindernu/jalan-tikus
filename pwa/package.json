@@ -1,5 +1,7 @@
 {
   "name": "jalan-tikus-pwa",
+  "productName": "Jalan Tikus",
+  "description": "Self-guided, story-led exploration of Bali.",
   "version": "0.0.1",
   "private": true,
   "type": "module",

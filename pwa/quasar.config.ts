@@ -46,6 +46,10 @@ export default defineConfig(() => {
       swFilename: 'sw.js',
       manifestFilename: 'manifest.json',
       useCredentials: false,
+      extendPWAGenerateSWOptions(cfg) {
+        // Prevent the SW from intercepting navigations to Laravel/Filament paths.
+        cfg.navigateFallbackDenylist.push(/^\/(admin|livewire|filament|api)(\/|$)/)
+      },
     },
   }
 })
