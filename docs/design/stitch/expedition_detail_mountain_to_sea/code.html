@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expedition Detail — Mountain to Sea — Jalan Tikus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B2D1F',
+        'on-primary': '#FFF9EB',
+        'primary-container': '#D2E8D3',
+        'on-primary-container': '#0D1F12',
+        'secondary': '#7F5612',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEEDC',
+        'on-secondary-container': '#452B00',
+        'tertiary': '#9A4600',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFDBC9',
+        'on-tertiary-container': '#532200',
+        'accent': '#DF6D19',
+        'on-accent': '#272727',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF9EB',
+        'on-background': '#1D1C13',
+        'surface': '#FFF9EB',
+        'surface-dim': '#DFDACC',
+        'surface-bright': '#FFF9EB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3E5',
+        'surface-container': '#F3EDDF',
+        'surface-container-high': '#EEE8DA',
+        'surface-container-highest': '#E8E2D4',
+        'on-surface': '#1D1C13',
+        'surface-variant': '#DFE4DC',
+        'on-surface-variant': '#434843',
+        'outline': '#737872',
+        'outline-variant': '#C3C8C0',
+        'inverse-surface': '#333027',
+        'inverse-on-surface': '#F6F0E2',
+        'inverse-primary': '#B7CCB7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Recursive:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .perkament-vellum {
+      background-color: #FAF3E3;
+      background-image:
+        radial-gradient(120% 85% at 15% 8%, rgba(255, 252, 244, 0.85) 0%, rgba(255, 252, 244, 0) 58%),
+        radial-gradient(95% 75% at 88% 42%, rgba(232, 221, 198, 0.55) 0%, rgba(232, 221, 198, 0) 65%),
+        radial-gradient(110% 90% at 50% 100%, rgba(223, 210, 184, 0.55) 0%, rgba(223, 210, 184, 0) 60%),
+        radial-gradient(circle at 50% 50%, transparent 68%, rgba(196, 180, 148, 0.22) 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] max-w-md mx-auto perkament-vellum flex flex-col border-x border-outline-variant/50 pb-24 overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <svg class="pointer-events-none fixed inset-0 w-full h-full opacity-[0.08] mix-blend-multiply z-0 max-w-md mx-auto" aria-hidden="true">
+      <filter id="perkament-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="11" stitchTiles="stitch"></feTurbulence>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0.55 0"></feColorMatrix>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#perkament-grain)"></rect>
+    </svg>
+    <svg viewBox="0 0 260 260" class="pointer-events-none fixed -right-14 top-28 w-64 h-64 text-secondary opacity-[0.06] z-0" fill="none" stroke="currentColor" stroke-width="0.9" aria-hidden="true">
+      <circle cx="130" cy="130" r="112" stroke-dasharray="3 5"></circle>
+      <circle cx="130" cy="130" r="82"></circle>
+      <circle cx="130" cy="130" r="38" stroke-dasharray="2 4"></circle>
+      <path d="M130 8v244M8 130h244M44 44l172 172M216 44L44 216"></path>
+      <polygon points="130,22 137,118 130,130 123,118" fill="currentColor" opacity="0.35"></polygon>
+    </svg>
+    <!-- Contextual Detail Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <a href="../home-expedition/HomeExpeditionOverview.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Expedition Overview" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:opacity-85">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Expedition Brief</span>
+      <a href="../expedition-map/ExpeditionMap.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md min-h-[36px]">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+        <span data-design-text-token="label-md">Map</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Title & Central Story -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary uppercase tracking-wider">Pilot · 1 Day</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Sidemen → Klungkung</span>
+        </div>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">
+          Mountain to Sea
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          The Kaja–Kelod axis in one day. Up towards Agung in the cool morning, then follow the water down to the sea and end with your own feet in it.
+        </p>
+      </section>
+
+      <!-- Hand-drawn Map Preview -->
+      <section aria-label="Hand-drawn map preview" class="flex flex-col gap-gutter-sm">
+        <a href="../expedition-map/ExpeditionMap.html" class="block bg-surface-container-low border border-outline-variant rounded-md overflow-hidden">
+          <div class="p-gutter-sm border-b border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Region sketch · East Bali</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary">Tap to open map →</span>
+          </div>
+          <svg viewBox="0 0 360 150" class="w-full h-36 bg-surface-container-low" aria-hidden="true">
+            <!-- Contour & Mountain Agung -->
+            <path d="M20 40 Q70 15 110 38 T180 35" fill="none" stroke="#C3C8C0" stroke-width="1" stroke-dasharray="3 3"></path>
+            <path d="M60 46 L84 18 L108 46" fill="none" stroke="#1B2D1F" stroke-width="1.5"></path>
+            <text x="84" y="58" text-anchor="middle" font-size="9" fill="#434843" font-family="Source Code Pro, monospace">AGUNG</text>
+            <!-- River Unda line -->
+            <path d="M120 42 C135 65, 165 82, 210 112" fill="none" stroke="#737872" stroke-width="1.2"></path>
+            <!-- Coastline -->
+            <path d="M0 125 Q95 112 185 122 T360 110" fill="none" stroke="#1B2D1F" stroke-width="2"></path>
+            <path d="M0 132 Q95 119 185 129 T360 117" fill="none" stroke="#C3C8C0" stroke-width="1" stroke-dasharray="4 3"></path>
+            <!-- Waypoint dots (no fixed route connecting them) -->
+            <circle cx="115" cy="52" r="5" fill="#1B2D1F"></circle>
+            <circle cx="152" cy="64" r="5" fill="#1B2D1F"></circle>
+            <circle cx="188" cy="84" r="5" fill="#DF6D19"></circle>
+            <circle cx="222" cy="116" r="5" fill="#FFF9EB" stroke="#1B2D1F" stroke-width="2"></circle>
+            <circle cx="268" cy="114" r="5" fill="#FFF9EB" stroke="#1B2D1F" stroke-width="2"></circle>
+            <circle cx="318" cy="108" r="5" fill="#FFF9EB" stroke="#1B2D1F" stroke-width="2"></circle>
+          </svg>
+        </a>
+      </section>
+
+      <!-- Practical Facts Grid -->
+      <section aria-label="Practical information" class="grid grid-cols-2 gap-gutter-lg border-y border-outline-variant py-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Exploring distance</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">~45–50 km</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">2–3 hrs saddle, 4–5 hrs stops</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs pl-gutter-md border-l border-outline-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Start &amp; return</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Klungkung</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">~1 hr from Sanur via bypass</span>
+        </div>
+      </section>
+
+      <!-- Waypoint Overview (Explicitly Recommended Order, NOT Fixed Route) -->
+      <section aria-labelledby="waypoints-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-sm">
+          <h2 id="waypoints-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            Waypoints
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Listed in recommended order from mountain to sea. Skip, reorder, or linger—nothing has to be checked off.
+          </p>
+        </div>
+
+        <div class="divide-y divide-outline-variant">
+          <a href="../waypoint-detail/WaypointDetail.html" class="py-gutter-md flex items-center justify-between gap-gutter-sm hover:opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary bg-primary-container px-gutter-sm py-gutter-xs rounded">01</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sidemen valley</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cool morning terraces under Agung&#39;s slopes.</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../waypoint-detail/WaypointDetail.html" class="py-gutter-md flex items-center justify-between gap-gutter-sm hover:opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary bg-primary-container px-gutter-sm py-gutter-xs rounded">02</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Iseh / Putung ridge</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">High ridge lanes between the valley and sea.</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../waypoint-detail/WaypointDetail.html" class="py-gutter-md flex items-center justify-between gap-gutter-sm hover:opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary bg-primary-container px-gutter-sm py-gutter-xs rounded">03</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Villages &amp; rice along the river</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Following the water down toward the lowlands.</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../waypoint-detail/WaypointDetail.html" class="py-gutter-md flex items-center justify-between gap-gutter-sm hover:opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-tertiary bg-tertiary px-gutter-sm py-gutter-xs rounded">04</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kusamba salt makers &amp; jukung</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Black sand salt pans and working outrigger boats.</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-tertiary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../waypoint-detail/WaypointDetail.html" class="py-gutter-md flex items-center justify-between gap-gutter-sm hover:opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant bg-surface-container px-gutter-sm py-gutter-xs rounded">05</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pantai Klotok</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Melasti ritual shoreline along the Klungkung coast.</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../waypoint-detail/WaypointDetail.html" class="py-gutter-md flex items-center justify-between gap-gutter-sm hover:opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant bg-surface-container px-gutter-sm py-gutter-xs rounded">06</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bias Tugel</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">End the day with your feet in the sea.</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Preparation & Dead-End Guidance -->
+      <section aria-label="Preparation and warnings" class="bg-secondary-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-on-secondary-container" aria-hidden="true">warning_amber</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-secondary-container">Preparation &amp; road notes</h2>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary-container text-pretty">
+          Dry season (Apr–Oct) suits high ridge lanes; in wet season (Nov–Mar), stick to drained tarmac and keep afternoons short. Dead-end lanes are flagged in the story book with return time estimates.
+        </p>
+      </section>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-lowest border-t border-outline-variant max-w-md mx-auto">
+      <div class="grid grid-cols-4">
+        <a href="../home-expedition/HomeExpeditionOverview.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs bg-surface-container text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Expedition</span>
+        </a>
+        <a href="../expedition-map/ExpeditionMap.html" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+        </a>
+        <a href="../field-journal/FieldJournal.html" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">book</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Journal</span>
+        </a>
+        <a href="../phrasebook/Phrasebook.html" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">translate</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Guide</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

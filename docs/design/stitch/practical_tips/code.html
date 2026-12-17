@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practical Tips — Jalan Tikus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B2D1F',
+        'on-primary': '#FFF9EB',
+        'primary-container': '#D2E8D3',
+        'on-primary-container': '#0D1F12',
+        'secondary': '#7F5612',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEEDC',
+        'on-secondary-container': '#452B00',
+        'tertiary': '#9A4600',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFDBC9',
+        'on-tertiary-container': '#532200',
+        'accent': '#DF6D19',
+        'on-accent': '#272727',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF9EB',
+        'on-background': '#1D1C13',
+        'surface': '#FFF9EB',
+        'surface-dim': '#DFDACC',
+        'surface-bright': '#FFF9EB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3E5',
+        'surface-container': '#F3EDDF',
+        'surface-container-high': '#EEE8DA',
+        'surface-container-highest': '#E8E2D4',
+        'on-surface': '#1D1C13',
+        'surface-variant': '#DFE4DC',
+        'on-surface-variant': '#434843',
+        'outline': '#737872',
+        'outline-variant': '#C3C8C0',
+        'inverse-surface': '#333027',
+        'inverse-on-surface': '#F6F0E2',
+        'inverse-primary': '#B7CCB7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Recursive:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .perkament-vellum {
+      background-color: #FAF3E3;
+      background-image:
+        radial-gradient(120% 85% at 15% 8%, rgba(255, 252, 244, 0.85) 0%, rgba(255, 252, 244, 0) 58%),
+        radial-gradient(95% 75% at 88% 42%, rgba(232, 221, 198, 0.55) 0%, rgba(232, 221, 198, 0) 65%),
+        radial-gradient(110% 90% at 50% 100%, rgba(223, 210, 184, 0.55) 0%, rgba(223, 210, 184, 0) 60%),
+        radial-gradient(circle at 50% 50%, transparent 68%, rgba(196, 180, 148, 0.22) 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] max-w-md mx-auto perkament-vellum flex flex-col border-x border-outline-variant/50 pb-24 overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <svg class="pointer-events-none fixed inset-0 w-full h-full opacity-[0.08] mix-blend-multiply z-0 max-w-md mx-auto" aria-hidden="true">
+      <filter id="perkament-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="11" stitchTiles="stitch"></feTurbulence>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0.55 0"></feColorMatrix>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#perkament-grain)"></rect>
+    </svg>
+    <svg viewBox="0 0 260 260" class="pointer-events-none fixed -right-14 top-28 w-64 h-64 text-secondary opacity-[0.06] z-0" fill="none" stroke="currentColor" stroke-width="0.9" aria-hidden="true">
+      <circle cx="130" cy="130" r="112" stroke-dasharray="3 5"></circle>
+      <circle cx="130" cy="130" r="82"></circle>
+      <circle cx="130" cy="130" r="38" stroke-dasharray="2 4"></circle>
+      <path d="M130 8v244M8 130h244M44 44l172 172M216 44L44 216"></path>
+      <polygon points="130,22 137,118 130,130 123,118" fill="currentColor" opacity="0.35"></polygon>
+    </svg>
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant overflow-hidden flex items-center justify-center p-gutter-xs shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6qHCAPv0GuTxRUKSvNC5bOfyMp1JK0dzImWeM9G4KK2EU1xd2uYlHW_9f3A9UWd-Azf3Jzu5r5CgkqkUA9Bz38x106PCwVDOO6Hvxqo6PWgG1WdcJaZP6em2_thSmqsUiE6Od-whfsbRIttvJusHVEOXnw-8i9Il-YeNA8rdiLYQdFN6MSkSfNBo6PclFaETzxkOOf0y6SuXej1FIcHy8WFcaSV0x_llL8fm0DvCQnnTwJHM2lTF9-oOH" alt="Jalan Tikus rat mascot" class="w-full h-full object-contain">
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface leading-none">Jalan Tikus</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Field Companion</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline-variant">
+        <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">notifications_off</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quiet mode</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Sub-navigation Tabs (Logbook | Postcards | Tips) -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="grid grid-cols-3 p-gutter-xs rounded-md bg-surface-container border border-outline-variant">
+        <a href="../field-journal/FieldJournal.html" class="inline-flex items-center justify-center min-h-[40px] px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md hover:text-on-surface">
+          <span data-design-text-token="label-md">Logbook</span>
+        </a>
+        <a href="../postcards/Postcards.html" class="inline-flex items-center justify-center min-h-[40px] px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md hover:text-on-surface">
+          <span data-design-text-token="label-md">Postcards</span>
+        </a>
+        <a href="../practical-tips/PracticalTips.html" aria-current="page" class="inline-flex items-center justify-center min-h-[40px] px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Tips</span>
+        </a>
+      </div>
+
+      <!-- Header -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">Practical Tips</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Selective local knowledge—viewpoints, warungs, and guesthouses—reviewed by Reinder. Kept to 2–3 per area so riders don&#39;t all crowd the same place.
+        </p>
+      </section>
+
+      <!-- Area: Sidemen & Iseh -->
+      <section aria-labelledby="area-sidemen" class="flex flex-col gap-gutter-xs">
+        <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-xs">
+          <h2 id="area-sidemen" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sidemen &amp; Iseh</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">2 tips</span>
+        </div>
+
+        <div class="divide-y divide-outline-variant">
+          <article class="py-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded bg-secondary-container text-on-secondary-container">Warung</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Last checked: Nov 2026</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Warung Kurnia (Placeholder Name)</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Simple nasi campur and hot kopi Bali on a shaded terrace just off the Sidemen lane. Open from 08:00; cash only.
+            </p>
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Sidemen main lane</span>
+              <button type="button" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md min-h-[36px]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions</span>
+                <span data-design-text-token="label-md">Google Maps</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="py-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container">Guesthouse</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Last checked: Nov 2026</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pondok Agung Ridge (Placeholder Name)</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Quiet family-run homestay with covered motorbike parking. Ideal overnight base if extending into The Old Bali.
+            </p>
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Iseh ridge</span>
+              <button type="button" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md min-h-[36px]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions</span>
+                <span data-design-text-token="label-md">Google Maps</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Area: Klungkung Coast -->
+      <section aria-labelledby="area-coast" class="flex flex-col gap-gutter-xs">
+        <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-xs">
+          <h2 id="area-coast" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Klungkung Coast</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">1 tip</span>
+        </div>
+
+        <article class="py-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded bg-tertiary-container text-on-tertiary-container">Viewpoint</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Last checked: Nov 2026</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Padangbai Headland Path</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Pull-off before the descent to Bias Tugel where you can look back across the strait toward Nusa Penida.
+          </p>
+          <div class="flex items-center justify-between pt-gutter-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Above Bias Tugel</span>
+            <button type="button" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-md min-h-[36px]">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions</span>
+              <span data-design-text-token="label-md">Google Maps</span>
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-lowest border-t border-outline-variant max-w-md mx-auto">
+      <div class="grid grid-cols-4">
+        <a href="../home-expedition/HomeExpeditionOverview.html" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Expedition</span>
+        </a>
+        <a href="../expedition-map/ExpeditionMap.html" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+        </a>
+        <a href="../field-journal/FieldJournal.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs bg-surface-container text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">book</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Journal</span>
+        </a>
+        <a href="../phrasebook/Phrasebook.html" class="flex flex-col items-center justify-center min-h-[60px] py-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">translate</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Guide</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>
