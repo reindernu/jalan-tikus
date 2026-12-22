@@ -6,37 +6,25 @@ Nov 30, 2026 · @Reinder
 
 ## Overview and conventions
 
-18 own tables in three layers, plus the tables spatie/laravel-permission and Laravel add. Geography and content are global and reusable; structure is per expedition; riders add entries on top.
+15 own tables in three layers, plus the tables spatie/laravel-permission and Laravel add. Geography and content are global and reusable; structure is per expedition; riders add entries on top.
 
 | Layer | Tables |
 | --- | --- |
-| Global (geography and content, by Reinder) | `regions`, `waypoints`, `stories`, `media` |
-| Per expedition (structure) | `expeditions`, `expedition_region`, `expedition_waypoint`, `storybook_nodes`, `kits` |
-| Riders | `users`, `kit_user`, `entries`, `visits`, `check_ins`, `entry_views`, `entry_reports`, `consents`, `login_tokens` |
+| Global (geography and content, by Reinder) | `waypoints`, `stories`, `media` |
+| Per expedition (structure) | `expeditions`, `expedition_waypoint`, `storybook_nodes`, `kits` |
+| Riders | `users`, `kit_user`, `entries`, `check_ins`, `entry_views`, `entry_reports`, `consents`, `login_tokens` |
 
 **Conventions**
 
 - **Database:** PostgreSQL + PostGIS. Geography columns use SRID 4326, with a GiST index.
 - **Primary keys:** `uuid` everywhere through `BaseModel` (`HasUuids`, time-ordered v7).
 - **Timestamps:** `timestamptz`. `created_at` / `updated_at` on every table unless noted. Dates stored in UTC through `StoresDatesInUtc`. Starter migrations use `timestampsTz` (PostgreSQL-only project).
-- **Soft deletes** (`deleted_at`) on content: expeditions, regions, waypoints, stories, entries, users.
+- **Soft deletes** (`deleted_at`) on content: expeditions, waypoints, stories, entries, users.
 - **Translatable fields** are `jsonb` (spatie/laravel-translatable), marked **(T)**. English first.
 - **Enums** as `varchar` + PHP backed enums, so adding a value needs no migration.
 - **Morphs** use `*_type` + `*_id` (uuid), with a Laravel morph map so the type column holds short names (`story`, `waypoint`), not class names.
 
 ## Global tables
-
-### regions
-
-Areas that ink in. Global, never overlapping; added where expeditions go.
-
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid PK |  |
-| slug | varchar unique | `sidemen-valley` |
-| name | jsonb (T) |  |
-| area | geography(Polygon, 4326) | GiST index; no overlap with other regions |
-| timestamps, deleted\_at |  |  |
 
 ### waypoints
 
@@ -45,7 +33,6 @@ Places on the map. Global; order and warnings live per expedition.
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | uuid PK |  |
-| region\_id | uuid FK → regions | Must contain `location` |
 | slug | varchar unique |  |
 | name | jsonb (T) |  |
 | location | geography(Point, 4326) | GiST index |
@@ -121,15 +108,6 @@ Short facts only. Background, chapters and practical information are stories in 
 | published\_at | timestamptz, nullable |  |
 | timestamps, deleted\_at |  | Cover image via `media` |
 
-### expedition\_region
-
-Which regions are part of an expedition.
-
-| Column | Type | Notes |
-| --- | --- | --- |
-| expedition\_id | uuid FK | PK together with region\_id |
-| region\_id | uuid FK |  |
-
 ### expedition\_waypoint
 
 The recommended order and route-specific warnings.
@@ -154,11 +132,10 @@ The book's tree per expedition, plus placement on the map.
 | story\_id | uuid FK → stories | Which content |
 | parent\_id | uuid FK → storybook\_nodes, nullable | Under which node; null = top level |
 | waypoint\_id | uuid FK → waypoints, nullable | Placed at a waypoint |
-| region\_id | uuid FK → regions, nullable | Placed in a region |
 | sort\_order | smallint | Order under the parent |
 | timestamps |  |  |
 
-No waypoint and no region = the story applies to the whole expedition.
+No waypoint = the story applies to the whole expedition.
 
 ### kits
 
@@ -217,10 +194,9 @@ Everything a rider adds. Files via `media`; type-specific fields in `meta`.
 | type | varchar enum | `note`, `photo`, `voice`, `postcard`, `tip` |
 | title | varchar, nullable | Tip: the place name |
 | body | text, nullable | Note text, description, tip text |
-| entryable\_type, entryable\_id | morph, nullable | Belongs to: `expedition`, `region`, `waypoint`, `story` |
+| entryable\_type, entryable\_id | morph, nullable | Belongs to: `expedition`, `waypoint`, `story` |
 | location | geography(Point, 4326), nullable | Exact; never shown to others for postcards |
 | location\_source | varchar enum, nullable | `device`, `exif`, `gpx`, `checkin`, `manual`, `maps_link` |
-| region\_id | uuid FK → regions, nullable | Derived from location |
 | taken\_at | timestamptz, nullable | Photo or recording time |
 | visibility | varchar enum, default `private` | `private`, `shared`. Tips and postcards are always `shared` |
 | status | varchar enum, nullable | `pending`, `approved`, `rejected`; set when shared |
@@ -229,33 +205,19 @@ Everything a rider adds. Files via `media`; type-specific fields in `meta`.
 | rejection\_reason | varchar, nullable |  |
 | checked\_at | timestamptz, nullable | Tips: last checked |
 | expires\_at | timestamptz, nullable | Tips: back to re-check |
-| meta | jsonb, default `{}` | Tip: `category`, `maps_url`. Postcard: `message`, `style` |
+| meta | jsonb, default `{}` | Tip: `category`, `maps_url`, `radius_m`. Postcard: `message`, `style`, `radius_m` |
 | timestamps, deleted\_at |  |  |
-
-### visits
-
-First visit per rider per region or waypoint. Drives inking in.
-
-| Column | Type | Notes |
-| --- | --- | --- |
-| id | uuid PK |  |
-| user\_id | uuid FK |  |
-| visitable\_type, visitable\_id | morph | `region`, `waypoint` |
-| method | varchar enum | `open`, `tap`, `manual`, `photo` |
-| visited\_at | timestamptz |  |
-
-Unique (user\_id, visitable\_type, visitable\_id). A waypoint visit also writes its region visit.
 
 ### check\_ins
 
-Raw log of every app open, waypoint tap and manual mark. Feeds placement step 3 (timestamp between two check-ins).
+Raw log of every app open and waypoint tap. Feeds placement step 3 (timestamp between two check-ins).
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | uuid PK |  |
 | user\_id | uuid FK |  |
 | location | geography(Point, 4326), nullable |  |
-| source | varchar enum | `open`, `tap`, `manual` |
+| source | varchar enum | `open`, `tap` |
 | created\_at | timestamptz | No updated\_at |
 
 ### entry\_views
@@ -321,18 +283,13 @@ Single-use magic links. A signed URL alone can't be made single-use, so the toke
 
 | Rule | Where |
 | --- | --- |
-| Regions never overlap | App validation with PostGIS `ST_Overlaps` on save |
-| A waypoint's location lies inside its region | App validation with `ST_Covers` |
-| `entries.region_id` = the region covering `location` | Set on save with `ST_Covers` |
-| A storybook node has a waypoint or a region, not both | DB `CHECK (waypoint_id IS NULL OR region_id IS NULL)` |
-| A node's waypoint/region belongs to the same expedition | App validation (via `expedition_waypoint` / `expedition_region`) |
+| A node's waypoint belongs to the same expedition | App validation (via `expedition_waypoint`) |
 | A node's parent is in the same expedition | App validation |
 | `local_voice` stories need `consent_at` | App validation |
 | Tips need a category and location; postcards need a message | App validation per entry type |
 | Tips and postcards are always shared and start as `pending` | App, on create |
-| Shared entries show region only, never the exact location | API resources |
+| A postcard never shows its position or a map button in the app | PWA (UI) |
 | A kit never has more riders than `max_riders` | App, on join |
-| One visit per rider per region or waypoint | DB unique index |
 | Tips past `expires_at` go back to the re-check queue | Scheduled job |
 
 **Indexes beyond PKs and FKs:** GiST on all geography columns; `entries (type, status)`, `entries (entryable_type, entryable_id)`, `storybook_nodes (expedition_id, parent_id, sort_order)`, `check_ins (user_id, created_at)`.

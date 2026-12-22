@@ -37,15 +37,15 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Left out of step 1: the map, PostGIS tables, and backups (see step 6).
 - Verified on the ground: PostGIS 3.7 enabled in both databases at step 1 (PostgreSQL 18.7). The exact paths Nginx must send to Laravel for Filament (`/api`, `/admin`, plus Filament and Livewire assets): confirmed after Filament was installed.
 
-**Step 2. Schema and admin content.** All 18 tables exist and you can enter the Mountain to Sea content.
+**Step 2. Schema and admin content.** All 15 tables exist and you can enter the Mountain to Sea content.
 
-- Contents: migrations as in the Database schema doc, models with UUIDs and soft deletes, morph map, Filament resources for regions (GeoJSON import), waypoints, stories and the storybook tree, expedition fields, the medialibrary migration change to `uuidMorphs`.
+- Contents: migrations as in the Database schema doc (regions and visits not included; see the entries spec), models with UUIDs and soft deletes, morph map, Filament resources for waypoints, stories and the storybook tree, expedition fields, the medialibrary migration change to `uuidMorphs`.
 - Spec decides: which list columns and filters each Filament screen needs (basic by default).
-- Done when: one expedition with regions, waypoints and a few stories can be created in the admin, and a few basic Pest tests pass.
+- Done when: one expedition with waypoints and a few stories can be created in the admin, and a few basic Pest tests pass.
 
-**Step 3. Map.** The rider sees regions and waypoints on a MapLibre map.
+**Step 3. Map.** The rider sees waypoints on a MapLibre map.
 
-- Contents: OpenStreetMap placeholder base, region polygons faded, waypoint icons, tap shows the story excerpt, read endpoints under `/api/v1` (Query class, Resource) with hand-written TypeScript types pinned by Pest shape tests.
+- Contents: OpenStreetMap placeholder base, waypoint icons, tap shows the story excerpt, read endpoints under `/api/v1` (Query class, Resource) with hand-written TypeScript types pinned by Pest shape tests.
 - Not yet: hand-drawn tiles (swapped in when the illustration is ready).
 - Check before this step: OpenStreetMap's tile usage policy for the placeholder base, because step 5 caches tiles offline (unverified; if it does not allow that, step 5 needs another tile source).
 - Done when: the map works on your phone with real data from step 2.
@@ -57,10 +57,10 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Not yet: Facebook (needs a Meta app and a privacy policy URL).
 - Done when: you scan a QR, log in with Google or email, and see the expedition on a second device.
 
-**Step 5. Inking in and check-ins.** Regions ink in when the rider opens the app inside them.
+**Step 5. Check-ins and offline cache.** The app records check-ins; the expedition's content works in airplane mode.
 
-- Contents: `RecordCheckIn`, `RecordVisit`, region lookup in PostGIS, tap-a-waypoint and "I was here", offline cache of tiles, GeoJSON and story text.
-- Done when: regions ink in on open, and the cached region still opens in airplane mode.
+- Contents: `RecordCheckIn` on app open and waypoint tap; offline cache of the expedition's tiles and approved entries.
+- Done when: a check-in is recorded on app open and waypoint tap; the cached expedition still opens in airplane mode.
 
 **Gate: scouting ride.** Ride with steps 1 to 5 before building step 6. The offline map, the PWA and the location check carry most of the risk; what breaks on the road changes the later specs.
 
@@ -71,20 +71,19 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Before this step (proposal): backups to Backblaze with `spatie/laravel-backup`, encrypted, with a restore test on a scratch database and folder, because real rider photos start here. Production only. Needs a new private Backblaze bucket.
 - Also before this step: the queue worker under Supervisor for the ffmpeg job.
 - Contents: Media wrapper inside the app, `SubmitEntry`, EXIF read in the browser before shrinking (`exifr`, `browser-image-compression`), `MediaRecorder` voice memos, ffmpeg conversion to m4a as a job, upload queue in IndexedDB (`idb-keyval`).
-- Placement, in order: EXIF location, the app's check-in log, then by hand (map tap, region, or pasted Google Maps link via `ParseMapsLink`).
+- Placement, in order: EXIF location, the app's check-in log, then by hand (tap the map or pasted Google Maps link via `ParseMapsLink`).
 - Spec decides: the bulk evening flow (select many photos, suggest, correct) and what is cut for the first version.
-- Done when: a photo added later from the gallery lands in the right region, and an upload made offline arrives when signal returns (test on iPhone, which has no Background Sync).
+- Done when: a note with photos added later from the gallery is placed on the map; an upload made offline arrives when signal returns (test on iPhone, which has no Background Sync).
 
-**Step 7. Sharing and moderation.** A rider can share an item as a postcard; you approve it.
+**Step 7. Postcards.** A rider adds a postcard; you approve it.
 
-- Contents: share toggle per item, moderation queue in Filament, `ApproveEntry` and `RejectEntry`, email to you on new items, postcards on the map showing region only, EXIF and exact location stripped.
-- Done when: a shared photo appears for other riders only after approval and shows no exact position.
+- Contents: add flow (exactly 1 picture, message, position: EXIF prefilled and confirmed on a map, or pasted Google Maps link, or tap the map), submit (pending) or save private, moderation queue in Filament (position check, set radius), `ApproveEntry` and `RejectEntry`, email to you, radius check on the device.
+- Done when: an approved postcard appears within its radius with no position or map button; pending and rejected entries are not returned; a postcard with 0 or 2 pictures is rejected.
 
 **Step 8. Tips.** Riders submit tips; you choose which are shown.
 
-- Contents: tip types with icons, exact pin, last checked, expiry after one year (`ExpireTips`), "still there?" reports, re-check queue, max 2 to 3 per type per region.
-- Note: the Technical plan has a Tip model; the Database schema doc stores tips as `entries`. Check which one applies before the spec (schema changes are your decision).
-- Done when: a submitted tip goes through the queue, shows on the map and returns to the queue when reported.
+- Contents: the same add flow with optional name, required category (eat, stay, view, walk, other) and 0–5 pictures; shown in a list with "open in Google Maps"; radius default per category (stay: always shown); last checked, `ExpireTips` (1 year), "still there?" reports, re-check queue.
+- Done when: a submitted tip goes through the queue, shows in the list and returns to the queue when reported; a tip with 6 pictures is rejected.
 
 **Step 9. Local voices.** Recordings from locals play on tap at a waypoint.
 
@@ -113,6 +112,5 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Step 1: prompt limit of 10 (1a 3, 1b 2, 1c 5).
 - Step 4: Sanctum login hand-off settled in that step's spec.
 - Step 6: backups and restore test before this step.
-- Step 8: Tip model versus `entries` in the schema.
 - Before step 3: OpenStreetMap tile policy and offline tile caching.
 - Hand-drawn tiles: who prepares the georeferenced illustration, and when.

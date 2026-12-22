@@ -59,8 +59,8 @@ The app is silent while riding and useful when you stop. For the pilot it is a w
 
 **What it does**
 
-- **Map:** the same hand-drawn style as the paper map, with your live position. Regions you have been in get inked in, so the fog clears as you go.
-- **Treasures on the map:** small illustrated icons in each region — an envelope for a postcard, a microphone for a voice memo, a folded note for a tip. They appear once you've been in that region.
+- **Map:** the same hand-drawn style as the paper map, with your live position and the waypoints.
+- **Postcards and tips nearby:** an approved postcard or tip appears in a list when you are within its radius (about 1.5 km to start, to tune on the scouting ride). Entries without a radius, such as stays, are always shown. Turn on location to see nearby entries.
 - **More story:** extra context and local voices per waypoint. Audio only plays when you tap it.
 - **Your own records:** photos, voice memos and notes, placed on your map.
 - **Help on request:** the waypoint as a Google Maps link, dead-end warnings for the area.
@@ -83,7 +83,7 @@ Riders leave two kinds of things behind, kept strictly apart.
 | --- | --- | --- |
 | What | A personal note to whoever comes next | Practical: a viewpoint, a warung, a guesthouse |
 | Business names | Never | Allowed |
-| Placed by | Region only | Region, can name a place |
+| Placed by | Position (not shown in the app) | Position (shown as "open in Google Maps") |
 | Written | After the trip, once the day has settled | Any time |
 | Reviewed | App strips photo location data and anything that reads like a plug | Approved by Reinder, dated ("last checked") |
 | How many | No limit | 2–3 per area, so riders don't all end up at the same warung |
@@ -124,6 +124,7 @@ Decisions taken on 29 Nov 2026, resolving conflicts between the earlier drafts.
 | App behaviour | Silent while riding; open it yourself; web app for pilot | Background geofencing and alerts |
 | Route logging | Not in pilot; optional GPX import from Strava/Komoot; built-in later if native | — |
 | Map look | Visited regions inked in; treasures as icons on the map | Checklist of visited POIs |
+| Map look (22 Dec 2026) | Waypoints on the map; postcards and tips in a nearby list, no inking in. Supersedes the row above. | Visited regions inked in; treasures as icons on the map |
 | Kit | Map, story book, A6 logbook, A6 conversation companion (same in every kit) | One book with blank pages and tear-out postcards |
 | Assistant | Story plus help on request; no translation, no clues | Clues, progressive hints, translation |
 | Tips | Viewpoints, warungs, guesthouses from riders, approved by Reinder, in the app | — |

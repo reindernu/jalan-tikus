@@ -16,11 +16,11 @@ A separate Laravel app: a JSON API (`/api/v1`) plus a Filament admin for Reinder
 | Rider app | Quasar SPA (Quasar CLI, Vue 3, TypeScript), installable PWA, standalone; talks to Laravel only through `/api/v1` |
 | Admin | Filament, same Laravel app |
 | Access | QR / kit code unlocks the expedition; login with Google, Facebook or email magic link |
-| Map | MapLibre; hand-drawn illustration as tiles; regions ink in; drawn icons |
-| Location | No background tracking. Auto-ink when the app is opened in a region, or marked by hand |
+| Map | MapLibre; hand-drawn illustration as tiles; waypoints and own items; drawn icons |
+| Location | No background tracking. Check-ins recorded for photo placement; no inking in |
 | Media | Uploaded straight to the server, private by default; upload queue for no signal; share per item; export as zip |
-| Placing media | EXIF → timestamp + GPX → timestamp + app log → pin, region or pasted Google Maps link |
-| Tips | Own model with type, exact pin, "last checked", moderated, max 2–3 per type per region |
+| Placing media | EXIF → timestamp + GPX → timestamp + app log → pin or pasted Google Maps link |
+| Tips | Entry type in `entries`, position, "last checked", moderated, shown in a list |
 | Packages | Media and Login built as self-contained packages inside the repo, for reuse in future apps |
 | Actions | Plain action classes with one public `handle()`, one thin controller per resource (four steps per method). No `lorisleiva/laravel-actions` for now (2 Dec 2026); built so it can be added one action at a time |
 | Validation | Field rules live in the DTO's `rules()` (own `BaseData`), no FormRequests. Filament content forms use Filament's own validation. `spatie/laravel-data` not used for now |
@@ -89,10 +89,10 @@ Domain-oriented (DDD-lite): business logic lives in plain action classes inside 
 app/
   Domain/
     Expedition/   Expedition, StorybookNode, ExpeditionWaypoint, Kit
-    Geography/    Region, Waypoint, region lookup (PostGIS)
+    Geography/    Waypoint
     Story/        Story
     Entry/        Entry, moderation, reports, views, placement
-    Visit/        Visit, CheckIn
+    Visit/        CheckIn
     Identity/     User, magic links, social login, consents, joining a kit
       each domain: Models/ Actions/ Data/ Enums/ Policies/ Events/ QueryBuilders/
   Http/
@@ -123,16 +123,16 @@ Reasoning:
 2. `handle()` and what it calls know nothing about HTTP: no request, no response, no session, no `auth()`. The actor is passed in.
 3. Policy checks and DTO building (`Dto::fromRequest()`, which validates against the DTO's `rules()`) stay in the controller. Business rules are checked in `handle()`. Policies live in their domain.
 4. Filament pages, jobs and commands call the same `handle()`. No second code path.
-5. Queries live in custom QueryBuilders (`Entry::query()->sharedInRegion($region)`), not as scopes stuffed into models.
+5. Queries live in custom QueryBuilders (`Entry::query()->approved()->forExpedition($expedition)`), not as scopes stuffed into models.
 6. Domains talk through actions and events, never through each other's internals (e.g. `EntryApproved` → notification).
 7. API responses are Resources. The app's TypeScript types are hand-written next to the typed client, one file per Resource, and each Resource has a Pest shape test that catches drift. Generated response types (Scramble, responses only) are evaluated once the first endpoints exist.
 8. Don't add `AsAction` or the package until the same operation is regularly needed from three entry points and the wrapper classes start repeating.
 9. If you convert, do it one action at a time: add the trait and an `asController()` that builds the DTO with `Dto::fromRequest()`, checks the policy and calls `handle()`. Then repoint that one route and delete the controller method. Plain and converted actions can coexist.
 10. One controller per resource, with a method per endpoint. Every method does four things in order: policy check, `Dto::fromRequest()`, one action's `handle()`, return a Resource. No inline `validate()` and no FormRequests (arch-tested).
 11. Field rules live only in the DTO's `rules()`. Other callers (jobs, imports, actions called from Filament) use `Dto::fromArray()`; PATCH uses `Dto::validateSubset()`.
-12. Filament may write pure content models directly (expeditions, regions, waypoints, content), with Filament's own form validation. Anything with business rules goes through an action: moderation (approve, reject, re-check), kit codes, and everything riders create through the API. Riders create items in the app; Filament only moderates them.
+12. Filament may write pure content models directly (expeditions, waypoints, content), with Filament's own form validation. Anything with business rules goes through an action: moderation (approve, reject, re-check), kit codes, and everything riders create through the API. Riders create items in the app; Filament only moderates them.
 
-**Example actions:** `JoinKit`, `SendMagicLink`, `RecordCheckIn`, `RecordVisit`, `SubmitEntry`, `PlaceEntry`, `ShareEntry`, `ApproveEntry`, `RejectEntry`, `ReportEntry`, `ParseMapsLink`, `ConvertVoiceMemo`, `ExtractExif`, `ExpireTips`.
+**Example actions:** `JoinKit`, `SendMagicLink`, `RecordCheckIn`, `SubmitEntry`, `PlaceEntry`, `ShareEntry`, `ApproveEntry`, `RejectEntry`, `ReportEntry`, `ParseMapsLink`, `ConvertVoiceMemo`, `ExtractExif`, `ExpireTips`.
 
 **Packages for this:** none beyond the list above. DTOs use an own `BaseData` (readonly, built by reflection, with `fromRequest()`, `fromArray()` and `validateSubset()`), which could be shared with VillaOps as a small package. `spatie/laravel-data` and `spatie/laravel-typescript-transformer` are deferred. Revisit them if inputs become deeply nested, name mapping gets heavy, or generated TypeScript types from objects become worth the dependency.
 
@@ -162,22 +162,13 @@ The digital map is the paper map: the same illustration, with live layers on top
 **Layers, bottom to top**
 
 1. **Hand-drawn base:** the illustration for the expedition region, georeferenced and cut into tiles (gdal2tiles) for 2–3 zoom levels. Outside the region the map stays muted.
-2. **Regions:** GeoJSON polygons. Faded until visited, then inked in.
-3. **Waypoints:** drawn icons.
-4. **Treasures:** postcards, voice memos and tips as drawn icons, visible once their region is inked in.
-5. **Own items:** the rider's photos, memos and notes.
-6. **Position:** a dot, only while the app is open.
+2. **Waypoints:** drawn icons.
+3. **Own items:** the rider's photos, voice memos and notes.
+4. **Position:** a dot, only while the app is open.
 
-**Inking in a region happens when**
+**Offline:** on first open, the service worker caches the expedition's tiles (a few MB), all approved entries and story text. Check OpenStreetMap's tile usage policy before caching its placeholder tiles (unverified); if it does not allow that, use another tile source for the offline cache.
 
-- the rider opens the app inside the region (position check on open), or
-- the rider taps a waypoint in the region, or
-- the rider marks the region by hand ("I was here"), or
-- an uploaded photo has a location inside the region.
-
-**Offline:** on first open, the service worker caches the region's tiles (a few MB), GeoJSON and story text. Check OpenStreetMap's tile usage policy before caching its placeholder tiles (unverified); if it does not allow that, use another tile source for the offline cache.
-
-**Admin input:** regions drawn in geojson.io and imported; waypoints by map pin or pasted coordinates.
+**Admin input:** waypoints by map pin or pasted coordinates.
 
 ## Media and placing items
 
@@ -196,8 +187,8 @@ Most photos and voice memos will be added later, from the phone's gallery, not t
 
 1. **EXIF location in the file.** Often stripped by iPhone and newer Android pickers; iPhone users can turn it back on via Options → Location in the photo picker (tip in the book).
 2. **Timestamp + GPX track** (Strava, Komoot or any tracker). Google Maps Timeline export: experiment only, later.
-3. **Timestamp + the app's own log.** Every app open, waypoint tap and region mark is saved with time and position. The app suggests the region between two check-ins.
-4. **By hand:** tap the map, pick a region, or paste a Google Maps link (place or dropped pin).
+3. **Timestamp + the app's own log.** Every app open and waypoint tap is saved with time and position.
+4. **By hand:** tap the map or paste a Google Maps link (place or dropped pin).
 
 **Bulk flow:** in the evening the rider selects many photos at once; the app places what it can, suggests the rest, and the rider corrects.
 
@@ -206,7 +197,7 @@ Most photos and voice memos will be added later, from the phone's gallery, not t
 - Straight to the server, private by default.
 - Upload queue in the service worker for when there is no signal.
 - "Share as postcard" toggle per item → moderation queue.
-- Shared items show region only; exact location and EXIF data are stripped.
+- Postcards never show a position in the app; EXIF data is stripped.
 - Export: all own items as a zip (photos, audio, notes as text).
 
 **Google Maps link parsing:** the server follows the short link (`maps.app.goo.gl/…`) and reads coordinates from the full URL. One shared function for media and tips. Not officially supported by Google, so a pin on the map is always the fallback.
@@ -215,34 +206,35 @@ Most photos and voice memos will be added later, from the phone's gallery, not t
 
 Two separate channels with different rules.
 
-**Postcards** are shared media items (photo, voice memo or note) that a rider toggled to share. Region only, no business names, no ratings or replies. Moderated before they appear.
+**Postcards** are entries (`type = postcard`) with exactly one photo and a message. No business names, no name field. Never shows a position or map button. Shown to riders within `meta.radius_m` (default 1.5 km, guess — tune on the scouting ride; set at approval). Moderated before they appear.
 
-**Tips** are their own model:
+**Tips** are entries (`type = tip`) stored in `entries`:
 
 | Field | Rule |
 | --- | --- |
-| Type | Viewpoint, food, place to stay, shop, other. Drawn icon per type |
-| Name + text | Max \~300 characters, "why go", not a review |
-| Location | Exact pin (on the spot, or from a pasted Google Maps link) |
-| Photo | Optional, one |
-| Google Maps link | Optional, for "take me there" |
+| Name (`title`) | Optional; name of the warung, place to stay or viewpoint |
+| Category | Required: eat, stay, view, walk, other |
+| Message | Business names allowed |
+| Pictures | 0–5, optional |
+| Position | Required; exact pin or pasted Google Maps link |
+| Radius | Default 1.5 km per category (guess, tune on the scouting ride); stay: always shown; set at approval |
 | Status | Pending → approved / rejected |
 | Last checked | Date set on approval or re-check |
 | Expiry | After 1 year back to the moderation queue |
 
-**Showing tips:** icons on the map once the region is inked in; max 2–3 per type per region, chosen by Reinder. Tap shows name, text, last checked and an "open in Google Maps" button.
+**Showing tips:** a list (not on the map), with an "open in Google Maps" button (`meta.maps_url` if pasted, else built from coordinates; exact URL format to verify before building). The cap of 2–3 per category is an editorial choice, not enforced in code.
+
+**Location:** if location is denied, entries with a radius stay hidden; the app explains this and offers a retry.
 
 **Freshness:** a "still there?" button lets riders report closed or changed; the tip goes back to the queue. No paid placements, no ratings, no likes.
-
-Private tips are not a separate feature: a note with a pin covers it.
 
 ## Admin and moderation
 
 One Filament panel for Reinder.
 
-- **Content:** expeditions, regions (GeoJSON import from geojson.io), waypoints, story chapters, voices and videos from locals.
+- **Content:** expeditions, waypoints, story chapters, voices and videos from locals.
 - **Kits:** generate kit codes and printable QR codes; see riders per kit; reset a kit.
-- **Moderation queue:** shared postcards and submitted tips. Approve, reject or lightly edit. Choose which tips are shown per region.
+- **Moderation queue:** shared postcards and submitted tips. Approve, reject or lightly edit; set the radius. Choose which tips are shown.
 - **Re-check queue:** tips that expired or were reported as closed or changed.
 - **Users:** riders, their kits; resend a login link.
 - **Notifications:** email to Reinder when something enters the moderation queue. Telegram optional later.
@@ -253,18 +245,14 @@ Main entities for the pilot. Translatable text fields are marked (T).
 
 | Entity | Key fields | Relations |
 | --- | --- | --- |
-| Expedition | slug, title (T), intro (T), transport, days, map tiles path, bounds | has many Regions, Waypoints, Kits |
-| Region | name (T), polygon (GeoJSON) | belongs to Expedition; has many Waypoints, Tips |
-| Waypoint | name (T), story (T), lat/lng, recommended order, dead-end warning (T) | belongs to Expedition, Region; has many Voices |
+| Expedition | slug, title (T), intro (T), transport, days, map tiles path, bounds | has many Waypoints, Kits |
+| Waypoint | name (T), story (T), lat/lng, recommended order, dead-end warning (T) | belongs to Expedition; has many Voices |
 | Voice | contributor name, credit, consent date, media file, transcript (T) | belongs to Waypoint |
 | Kit | code, max riders | belongs to Expedition; has many Users |
 | User | name, email, social provider ids | belongs to many Kits |
-| RegionVisit | how (open / waypoint / manual / photo), visited at | User × Region |
-| CheckIn | lat/lng, time, source (open / waypoint tap / region mark) | belongs to User; feeds placement step 3 |
-| MediaItem | type (photo / voice / note), file, text, taken at, lat/lng, placement source, visibility (private / shared), moderation status | belongs to User, Region (optional) |
+| CheckIn | lat/lng, time, source (open / waypoint tap) | belongs to User; feeds placement step 3 |
+| MediaItem | type (photo / voice / note), file, text, taken at, lat/lng, placement source, visibility (private / shared), moderation status | belongs to User |
 | Track | GPX file, parsed points | belongs to User; feeds placement step 2 |
-| Tip | type, name, text, lat/lng, photo, maps link, status, last checked, expires at, shown | belongs to Region; submitted by User |
-| TipReport | reason (closed / changed), note | belongs to Tip, User |
 
 ## Hosting, privacy and backups
 
@@ -278,7 +266,7 @@ Main entities for the pilot. Translatable text fields are marked (T).
 | Backups | Daily database and media backups to Backblaze, encrypted, production only. Set up with a restore test before own items (step 6), because real rider data starts there (proposal) |
 | Email | MAIL_MAILER=log (placeholder) now; Brevo SMTP at step 4; Amazon SES later |
 | Queue | Laravel queue worker (Supervisor) for ffmpeg conversion, image processing, emails |
-| Privacy | Privacy statement; private by default; shared items without exact location or EXIF; export and account deletion on request |
+| Privacy | Privacy statement (must not promise exact positions are never cached on-device); private by default; postcards without position in the app; EXIF stripped; export and account deletion on request |
 | Consent | Per item for sharing; written consent for every local contributor |
 
 ## Build order for the pilot
@@ -286,13 +274,13 @@ Main entities for the pilot. Translatable text fields are marked (T).
 Each step ends with something you can use or test.
 
 1. **Skeleton and deploy (deploy first):** Laravel API, Filament with one admin, Quasar PWA shell, PWA install, CI, deploy to staging and production. `BaseData` with its arch tests and the Sanctum login hand-off are not in the skeleton; `BaseData` is built with the first endpoint that needs a DTO, the hand-off in step 4 (proposal).
-2. **Content in the admin:** expeditions, regions (GeoJSON import), waypoints, story chapters. Enter the Mountain to Sea content.
-3. **Map:** MapLibre with a placeholder base (OpenStreetMap), regions and waypoints. Swap in the hand-drawn tiles when the illustration is ready.
+2. **Content in the admin:** expeditions, waypoints, story chapters. Enter the Mountain to Sea content.
+3. **Map:** MapLibre with a placeholder base (OpenStreetMap), waypoints. Swap in the hand-drawn tiles when the illustration is ready.
 4. **Access:** kit codes + QR, magic link, Google login. Facebook after.
-5. **Inking in + check-ins:** auto on open, waypoint tap, manual mark; offline cache of the region.
+5. **Check-ins and offline cache:** RecordCheckIn on app open and waypoint tap; offline cache of the expedition's tiles and approved entries.
 6. **Own items:** photo, voice memo and note upload with the queue; placement steps 1, 3 and 4 including Google Maps link parsing. Backups with a restore test and the queue worker are in place before this step (proposal).
-7. **Sharing + moderation:** share toggle, moderation queue, postcards on the map.
-8. **Tips:** submit, moderate, show, "still there?".
+7. **Postcards:** add flow, moderation queue, `ApproveEntry` and `RejectEntry`, email, radius check on the device.
+8. **Tips:** add flow with optional name, required category (eat, stay, view, walk, other), 0–5 pictures, position; list with "open in Google Maps"; radius per category; `ExpireTips`, "still there?" reports.
 9. **Voices from locals:** upload in admin, play on tap.
 10. **Export, GPX import, privacy statement.**
 11. **Friends-and-family pilot**, fix what they find, then the paid pilot.
