@@ -276,7 +276,7 @@ Main entities for the pilot. Translatable text fields are marked (T).
 | CSP | On all paths. `/admin`, `/livewire` and `/filament` use a relaxed `script-src` (`'unsafe-inline'` and `'unsafe-eval'`) because Filament's Alpine and Livewire need them; the strict policy stays on the PWA and `/api`. Set per location in `deploy/nginx/pwa.conf` through a `$csp` variable. Checked on staging 13 Dec 2026: the admin login works. Known cosmetic issue: Filament's default avatar image from ui-avatars.com is blocked by `img-src` |
 | Media storage | On the VPS disk first; move to Backblaze B2 (S3-compatible) when it grows, via Laravel's filesystem config |
 | Backups | Daily database and media backups to Backblaze, encrypted, production only. Set up with a restore test before own items (step 6), because real rider data starts there (proposal) |
-| Email | Brevo SMTP now, Amazon SES later |
+| Email | MAIL_MAILER=log (placeholder) now; Brevo SMTP at step 4; Amazon SES later |
 | Queue | Laravel queue worker (Supervisor) for ffmpeg conversion, image processing, emails |
 | Privacy | Privacy statement; private by default; shared items without exact location or EXIF; export and account deletion on request |
 | Consent | Per item for sharing; written consent for every local contributor |

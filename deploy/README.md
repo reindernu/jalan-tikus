@@ -10,7 +10,7 @@ A GitHub Actions workflow (`workflow_dispatch`) rsyncs the repo to `/tmp/jalan-t
 4. caches config and routes, then puts the site in maintenance
 5. dumps the database to `backups/<timestamp>.sql.gz`
 6. migrates, seeds roles, flips the `current` symlink, reloads PHP-FPM, lifts maintenance
-7. restarts SSR (inertia) and the queue workers
+7. restarts the queue workers
 8. keeps the 3 newest releases and 5 newest dumps
 
 - **Staging:** run "Deploy to Staging" from `dev`, `feature/*` or `hotfix/*`. Tests are not run.
@@ -104,6 +104,32 @@ cd current/api && php8.4 artisan queue:restart
 - **Secret** `DEPLOY_SSH_KEY`: private key for SSH to the server as `reinder`.
 - **Variables** `STAGING_HOST`, `PRODUCTION_HOST`.
 - **Optional secret** `COMPOSER_DEPLOY_KEY`: read-only deploy key for a private Composer package.
+
+## Scheduler
+
+One cron line per environment, installed by hand in the crontab of user `reinder` on the server (not by `release.sh`):
+
+```
+* * * * * umask 002; cd /var/www/jalan-tikus/<env>/current/api && php8.4 artisan schedule:run >> /dev/null 2>&1
+```
+
+No schedule tasks are defined yet. The line is in place so tasks can be added without a server change.
+
+## Queue worker: FATAL state after first deploy
+
+`supervisorctl update` will not restart a program already in FATAL state. If the worker is FATAL after a deploy (e.g. the first deploy on a new server), start it by hand:
+
+```bash
+sudo supervisorctl start jalan-tikus-worker-<env>:*
+```
+
+`start` requires the full sudo password. Passwordless sudo covers only `supervisorctl reread` and `supervisorctl update`.
+
+## Production noindex (temporary)
+
+Production nginx was configured from a temporary copy of `deploy/nginx/pwa.conf` with the `# STAGING ONLY` marker removed from the `X-Robots-Tag` line and the `/robots.txt` block. Production therefore serves `noindex` and `Disallow: /`.
+
+The repo template still marks those lines staging-only, so a plain re-render of `pwa.conf` for production would drop `noindex`. **At step 11**, re-render production from the unmodified template to remove noindex and open the site to crawlers.
 
 ## Mail on staging
 

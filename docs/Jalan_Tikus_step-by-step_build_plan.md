@@ -27,14 +27,15 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 
 - Hosts: staging `jalan-tikus-staging.balicompass.net`, production `jalan-tikus.balicompass.net`. Each has its own database.
 - By hand first, no prompt: private GitHub repo with `main` and `dev` pushed and the default branch set (manual deploy buttons need the workflows there); DNS records for both hosts; a database and user per environment; `/var/www/jalan-tikus/{staging,production}`; Nginx server blocks and the certificate. Before that, check whether a certificate already covers these hosts and whether an existing `balicompass.net` Nginx block (wildcard or catch-all) would catch them. Do not touch other sites.
-- Three sub-steps, each on its own branch off `dev`, prompt limit 10 in total (proposal): **1a skeleton** (3 prompts), **1b CI** (2), **1c deploy** (5).
-- Contents 1a (done): Laravel `api/` on PHP 8.4, PostgreSQL (DDEV locally), Filament with one seeded admin user, Quasar CLI `pwa/` shell in PWA mode (blank page), Pest, Pint, Larastan, ESLint, `vue-tsc`, English lang files. `Shared` domain: `BaseModel`, `BaseData`, `BaseAction`. `Identity` domain: `User`, `CreateUserAction`, `LogoutAction`, `CreateUserData`, `MeQuery`, `UserResource`, `Routes/api.php`, 4 migrations; `laravel/sanctum` installed; logout endpoint exists. The Sanctum login hand-off (issuing the device token) is step 4.
-- Contents 1b: `ci.yml` (`composer check`, `npm run check`, app build) and `security-audit.yml`. No Pest or Playwright in CI.
-- Contents 1c: `release.sh`, `rollback.sh`, Nginx configs, manual staging, production and rollback workflows, one scheduler cron line per environment.
+- Three sub-steps, each on its own branch off `dev`, prompt limit 10 in total (proposal): **1a skeleton** (3 prompts), **1b CI** (2, done), **1c deploy** (5, done).
+- Contents 1a (done): Laravel `api/` on PHP 8.4, PostgreSQL (DDEV locally), Filament with one seeded admin user, Quasar CLI `pwa/` shell in PWA mode (blank page), Pest, Pint, Larastan, ESLint, `vue-tsc`, English lang files. `Shared` domain: `BaseModel`, `BaseData`, `BaseAction`. `Identity` domain: `User`, `CreateUserAction`, `LogoutAction`, `CreateUserData`, `MeQuery`, `UserResource`, `Routes/api.php`, 4 migrations; `laravel/sanctum` installed; logout endpoint exists. The Sanctum login hand-off (issuing the device token) is step 4. Service worker navigation fallback excludes `/admin`, `/livewire`, `/filament`, `/api`; PWA title, description and apple-touch-icon set.
+- Contents 1b (done): `ci.yml` (`composer check`, `npm run check`, app build) and `security-audit.yml`. No Pest or Playwright in CI.
+- Contents 1c (done): `release.sh`, `rollback.sh`, Nginx configs, manual staging, production and rollback workflows, one scheduler cron line per environment.
 - Questions for you first: the repo as one repo with `api/` and `pwa/` (proposal, as in VillaOps), and whether Claude Code creates `CLAUDE.md`, `docs/`, `deploy/` and the four workflow files. All are new files, so you decide.
 - Done when: both hosts show a blank rider page over HTTPS, the page installs to the home screen, an installed app picks up an update, you can log in to Filament on both, and CI is green.
-- Left out of step 1: the map, PostGIS tables, the queue worker (only verify that Supervisor is available) and backups (see step 6).
-- Verify on the ground: PostGIS is available for the installed PostgreSQL version (check on the VPS, then enable it per database at step 2, not before); the exact paths Nginx must send to Laravel for Filament (`/api`, `/admin`, plus Filament and Livewire assets) after Filament is installed.
+- Done 13 Dec 2026: all conditions met. noindex and robots.txt Disallow added to both environments. Queue worker under Supervisor running on staging and production. Rollback list checked on production; back and forward tested on staging.
+- Left out of step 1: the map, PostGIS tables, and backups (see step 6).
+- Verified on the ground: PostGIS 3.7 enabled in both databases at step 1 (PostgreSQL 18.7). The exact paths Nginx must send to Laravel for Filament (`/api`, `/admin`, plus Filament and Livewire assets): confirmed after Filament was installed.
 
 **Step 2. Schema and admin content.** All 18 tables exist and you can enter the Mountain to Sea content.
 
