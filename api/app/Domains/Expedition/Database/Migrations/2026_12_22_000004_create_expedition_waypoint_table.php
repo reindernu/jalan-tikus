@@ -18,7 +18,6 @@ return new class extends Migration
             $table->foreign('waypoint_id')->references('id')->on('waypoints')->restrictOnDelete();
             $table->smallInteger('sort_order');
             $table->smallInteger('day')->nullable();
-            $table->addColumn('jsonb', 'warning')->nullable();
             $table->boolean('is_overnight')->default(false);
         });
     }

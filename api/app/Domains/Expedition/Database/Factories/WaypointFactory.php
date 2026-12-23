@@ -23,6 +23,7 @@ class WaypointFactory extends Factory
                 fake()->latitude(-8.9, -8.4),
                 fake()->longitude(115.1, 115.7),
             ),
+            'warning' => null,
             'google_maps_url' => null,
         ];
     }

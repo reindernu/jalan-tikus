@@ -28,7 +28,7 @@ Nov 30, 2026 · @Reinder
 
 ### waypoints
 
-Places on the map. Global; order and warnings live per expedition.
+Places on the map. Global.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ Places on the map. Global; order and warnings live per expedition.
 | slug | varchar unique |  |
 | name | jsonb (T) |  |
 | location | geography(Point, 4326) | GiST index |
+| warning | jsonb (T), nullable | Dead-end warning |
 | google\_maps\_url | varchar, nullable | "Take me there" |
 | timestamps, deleted\_at |  |  |
 
@@ -110,7 +111,7 @@ Short facts only. Background, chapters and practical information are stories in 
 
 ### expedition\_waypoint
 
-The recommended order and route-specific warnings.
+The recommended order.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -118,7 +119,6 @@ The recommended order and route-specific warnings.
 | waypoint\_id | uuid FK |  |
 | sort\_order | smallint | Recommended order |
 | day | smallint, nullable | For multi-day expeditions |
-| warning | jsonb (T), nullable | Dead-end warning for this route |
 | is\_overnight | boolean, default false | Sleep in or near here |
 
 ### storybook\_nodes
@@ -285,7 +285,12 @@ Single-use magic links. A signed URL alone can't be made single-use, so the toke
 | --- | --- |
 | A node's waypoint belongs to the same expedition | App validation (via `expedition_waypoint`) |
 | A node's parent is in the same expedition | App validation |
-| `local_voice` stories need `consent_at` | App validation |
+| `local_voice` stories need `consent_at` when published | App validation |
+| A waypoint cannot be deleted while it is used in an expedition | App, Filament delete guard |
+| A waypoint cannot be deleted while a storybook node references it | App, Filament delete guard |
+| A waypoint cannot be removed from an expedition while a storybook node in that expedition references it | App, Filament detach guard |
+| A story cannot be deleted while a storybook node references it | App, Filament delete guard |
+| A storybook node cannot be deleted while it has children | App, Filament delete guard |
 | Tips need a category and location; postcards need a message | App validation per entry type |
 | Tips and postcards are always shared and start as `pending` | App, on create |
 | A postcard never shows its position or a map button in the app | PWA (UI) |

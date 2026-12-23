@@ -9,13 +9,20 @@ use App\Domains\Expedition\Enums\Difficulty;
 use App\Domains\Expedition\Enums\ExpeditionStatus;
 use App\Domains\Expedition\Enums\Transport;
 use App\Domains\Shared\Models\BaseModel;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property string $slug
+ * @property Carbon|null $published_at
+ */
 #[UseFactory(ExpeditionFactory::class)]
 class Expedition extends BaseModel
 {
@@ -24,6 +31,8 @@ class Expedition extends BaseModel
 
     /** @var list<string> */
     protected array $translatable = ['title', 'tagline', 'summary', 'best_season', 'start_area'];
+
+    protected $hidden = ['bounds'];
 
     protected $fillable = [
         'slug',
@@ -60,5 +69,20 @@ class Expedition extends BaseModel
             ->generateSlugsFrom(fn () => $this->getTranslation('title', 'en'))
             ->saveSlugsTo('slug')
             ->doNotGenerateSlugsOnUpdate();
+    }
+
+    /** @return BelongsToMany<Waypoint, $this, ExpeditionWaypoint, 'pivot'> */
+    public function waypoints(): BelongsToMany
+    {
+        return $this->belongsToMany(Waypoint::class)
+            ->using(ExpeditionWaypoint::class)
+            ->withPivot(['sort_order', 'day', 'is_overnight'])
+            ->orderByPivot('sort_order');
+    }
+
+    /** @return HasMany<StorybookNode, $this> */
+    public function storybookNodes(): HasMany
+    {
+        return $this->hasMany(StorybookNode::class);
     }
 }

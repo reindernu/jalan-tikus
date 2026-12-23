@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('slug')->unique();
             $table->addColumn('jsonb', 'name');
+            $table->addColumn('jsonb', 'warning')->nullable();
             $table->string('google_maps_url')->nullable();
             $table->timestampsTz();
             $table->softDeletesTz();

@@ -78,6 +78,7 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 **Step 7. Postcards.** A rider adds a postcard; you approve it.
 
 - Contents: add flow (exactly 1 picture, message, position: EXIF prefilled and confirmed on a map, or pasted Google Maps link, or tap the map), submit (pending) or save private, moderation queue in Filament (position check, set radius), `ApproveEntry` and `RejectEntry`, email to you, radius check on the device.
+- Filament edits to entries (approve, reject, set radius) go through the same `Dto` and `Action` as the API. No second set of field rules.
 - Done when: an approved postcard appears within its radius with no position or map button; pending and rejected entries are not returned; a postcard with 0 or 2 pictures is rejected.
 
 **Step 8. Tips.** Riders submit tips; you choose which are shown.

@@ -73,7 +73,7 @@ The rider PWA talks to the Laravel API; Reinder uses the Filament admin in the s
 | `pbmedia/laravel-ffmpeg` (or `Process` + ffmpeg) | Voice memos to m4a | Pilot |
 | `sibyx/phpgpx` | GPX parsing | Later |
 | `sentry/sentry-laravel` | Error tracking | Later |
-| Filament: media library plugin, translatable plugin (check the v4-compatible one), `bezhansalleh/filament-shield`, `dotswan/filament-map-picker` | Admin uploads, translations, roles, map pin | Pilot |
+| Filament: media library plugin, `lara-zeus/spatie-translatable` (translatable plugin for Filament v5), `bezhansalleh/filament-shield`, `dotswan/filament-map-picker` | Admin uploads, translations, roles, map pin | Pilot (translatable installed in Step 2) |
 | npm: `vue`, `quasar`, `@quasar/app-vite`, `pinia`, `vue-router`, `@tanstack/vue-query`, `vue-i18n`, `maplibre-gl`, `exifr`, `browser-image-compression`, `idb-keyval`, `@vueuse/core` | Rider app | Pilot |
 | Dev: `pestphp/pest`, `larastan/larastan`, `laravel/pint` | Tests and code quality | Pilot |
 
@@ -151,7 +151,7 @@ The digital map is the paper map: the same illustration, with live layers on top
 
 **Offline:** on first open, the service worker caches the expedition's tiles (a few MB), all approved entries and story text. Check OpenStreetMap's tile usage policy before caching its placeholder tiles (unverified); if it does not allow that, use another tile source for the offline cache.
 
-**Admin input:** waypoints by map pin or pasted coordinates.
+**Admin input:** waypoints by pasted coordinates in Step 2; a map pin picker (`dotswan/filament-map-picker`) is added later.
 
 ## Media and placing items
 

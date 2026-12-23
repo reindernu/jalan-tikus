@@ -10,6 +10,7 @@ use App\Domains\Story\Models\Story;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[UseFactory(StorybookNodeFactory::class)]
 class StorybookNode extends BaseModel
@@ -47,5 +48,11 @@ class StorybookNode extends BaseModel
     public function waypoint(): BelongsTo
     {
         return $this->belongsTo(Waypoint::class);
+    }
+
+    /** @return HasMany<StorybookNode, $this> */
+    public function children(): HasMany
+    {
+        return $this->hasMany(StorybookNode::class, 'parent_id');
     }
 }
