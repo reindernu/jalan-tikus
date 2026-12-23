@@ -8,7 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 arch('Shared depends on no other domain')
     ->expect('App\Domains\Shared')
-    ->not->toUse(['App\Domains\Identity']);   // add every other domain here
+    ->not->toUse(['App\Domains\Identity', 'App\Domains\Story', 'App\Domains\Expedition']);   // add every other domain here
+
+arch('Story imports only Identity or Shared')
+    ->expect('App\Domains\Story')
+    ->not->toUse(['App\Domains\Expedition']);   // add future business domains here
 
 arch('Actions never see HTTP (D28)')
     ->expect(['App\Domains\Shared\Actions', 'App\Domains\Identity\Actions'])   // add each new domain

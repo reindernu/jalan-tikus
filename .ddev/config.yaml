@@ -10,6 +10,11 @@ database:
 dbimage_extra_packages: [postgresql-18-postgis-3]
 composer_version: "2"
 composer_root: api
+hooks:
+  post-start:
+    - exec: bash -c "createdb -U db testing 2>/dev/null || true && psql -U db -d db -c 'CREATE EXTENSION IF NOT EXISTS postgis;' && psql -U db -d testing -c 'CREATE EXTENSION IF NOT EXISTS postgis;'"
+      service: db
+
 web_extra_daemons:
   - name: quasar-dev
     command: "npx quasar dev -m pwa --hostname 0.0.0.0 --port 9000"
