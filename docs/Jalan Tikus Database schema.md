@@ -103,7 +103,7 @@ Short facts only. Background, chapters and practical information are stories in 
 | start\_area | jsonb (T) | "Klungkung, via the bypass" |
 | bounds | geography(Polygon, 4326), nullable | Map extent |
 | tiles\_path | varchar, nullable | Hand-drawn tile set |
-| min\_zoom, max\_zoom | smallint |  |
+| min\_zoom, max\_zoom | smallint, nullable |  |
 | status | varchar enum | `draft`, `pilot`, `published`, `archived` |
 | published\_at | timestamptz, nullable |  |
 | timestamps, deleted\_at |  | Cover image via `media` |

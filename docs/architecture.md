@@ -44,7 +44,7 @@ api/app/Domains/<Domain>/
 
 | Domain | What it holds | Status |
 | --- | --- | --- |
-| `Shared` | BaseModel, BaseData, BaseAction, ProblemDetails, ForceJson, traits (StoresDatesInUtc, HasTranslations, HasImages) | in the starter |
+| `Shared` | BaseModel, BaseData, BaseAction, ProblemDetails, ForceJson, traits (StoresDatesInUtc) | in the starter |
 | `Identity` *or* `Auth` + `Profile` | users, login, roles. See below | in the starter |
 | `Category`, `Location`, `Form`, `Faq`, `Setting`, `Media` | reusable domains | added later, one prompt each in the kit |
 
@@ -131,5 +131,6 @@ public function handle(CreateBookingData $data, User $actor): Booking
 - **Filament admin panel** (11 Dec 2026): `app/Providers/Filament/AdminPanelProvider.php` and `app/Filament/` are present. `canAccessPanel()` delegates to `User::isAdmin()`. See `kit/prompts/core/filament.md`.
 - **Filament asset routing in DDEV nginx** (11 Dec 2026): `.ddev/nginx_full/nginx-site.conf` routes `/admin`, `/livewire`, `/filament`, `/storage`, `/up`, and the Filament asset paths (`/js/filament`, `/css/filament`, `/fonts/filament`) to Laravel in addition to `/api`. Kit pwa template only routes `/api`.
 - **Quasar daemon merged into config.yaml** (11 Dec 2026): The `quasar-dev` web extra daemon is in `.ddev/config.yaml` rather than a separate `config.quasar.yaml`. Functionally identical; fewer files.
-- **kit core Location not used** (11 Dec 2026): Geography is a business domain built on PostGIS via `clickbar/laravel-magellan`. `kit/prompts/core/location.md` is not applicable.
+- **kit core Location not used** (11 Dec 2026): Waypoints live in the `Expedition` domain, on PostGIS via `clickbar/laravel-magellan`. `kit/prompts/core/location.md` is not applicable.
+- **Story and Expedition domains added** (22 Dec 2026): domains `Story` and `Expedition` exist. `Waypoint` lives in `Expedition`; there is no `Geography` domain. Models use `spatie/laravel-translatable` directly; there is no `Shared\HasTranslations` trait.
 - **Filament location blocks and per-location CSP in deploy nginx** (13 Dec 2026): `deploy/nginx/pwa.conf` routes `/admin`, `/livewire`, `/filament`, `= /up`, `/storage`, `/js/filament`, `/css/filament` and `/fonts/filament` to Laravel — all behind staging basic auth. CSP is set server-wide via a `$csp` variable; the `/admin`, `/livewire` and `/filament` location blocks override `$csp` with a relaxed policy that adds `'unsafe-inline'` and `'unsafe-eval'` to `script-src`, because Filament's Alpine requires them.

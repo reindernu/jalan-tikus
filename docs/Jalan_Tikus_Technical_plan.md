@@ -83,24 +83,7 @@ No package needed: magic links (`login_tokens` + signed route), voice recording 
 
 Domain-oriented (DDD-lite): business logic lives in plain action classes inside domains; controllers, Filament pages, jobs and commands only call them.
 
-**Structure**
-
-```
-app/
-  Domain/
-    Expedition/   Expedition, StorybookNode, ExpeditionWaypoint, Kit
-    Geography/    Waypoint
-    Story/        Story
-    Entry/        Entry, moderation, reports, views, placement
-    Visit/        CheckIn
-    Identity/     User, magic links, social login, consents, joining a kit
-      each domain: Models/ Actions/ Data/ Enums/ Policies/ Events/ QueryBuilders/
-  Http/
-    Api/V1/       Controllers (one per resource) and Resources: policy check, DTO::fromRequest(), call the action, return the Resource
-  Filament/       Admin resources and pages: call domain actions, no logic of their own
-packages/
-  media/          Reinder's wrapper around spatie/laravel-medialibrary
-```
+**Structure** — see [`docs/architecture.md`](architecture.md)
 
 **One request path:** route → controller → policy check → `Dto::fromRequest()` (validates against the DTO's `rules()`) → action `handle(Dto, Actor)` (checks business rules) → models → JSON Resource. Filament pages skip the controller and call `handle()` directly.
 
@@ -239,20 +222,7 @@ One Filament panel for Reinder.
 - **Users:** riders, their kits; resend a login link.
 - **Notifications:** email to Reinder when something enters the moderation queue. Telegram optional later.
 
-## Data model
-
-Main entities for the pilot. Translatable text fields are marked (T).
-
-| Entity | Key fields | Relations |
-| --- | --- | --- |
-| Expedition | slug, title (T), intro (T), transport, days, map tiles path, bounds | has many Waypoints, Kits |
-| Waypoint | name (T), story (T), lat/lng, recommended order, dead-end warning (T) | belongs to Expedition; has many Voices |
-| Voice | contributor name, credit, consent date, media file, transcript (T) | belongs to Waypoint |
-| Kit | code, max riders | belongs to Expedition; has many Users |
-| User | name, email, social provider ids | belongs to many Kits |
-| CheckIn | lat/lng, time, source (open / waypoint tap) | belongs to User; feeds placement step 3 |
-| MediaItem | type (photo / voice / note), file, text, taken at, lat/lng, placement source, visibility (private / shared), moderation status | belongs to User |
-| Track | GPX file, parsed points | belongs to User; feeds placement step 2 |
+## Data model — see [`docs/Jalan Tikus Database schema.md`](<Jalan%20Tikus%20Database%20schema.md>)
 
 ## Hosting, privacy and backups
 

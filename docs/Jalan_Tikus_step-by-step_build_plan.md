@@ -37,9 +37,9 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Left out of step 1: the map, PostGIS tables, and backups (see step 6).
 - Verified on the ground: PostGIS 3.7 enabled in both databases at step 1 (PostgreSQL 18.7). The exact paths Nginx must send to Laravel for Filament (`/api`, `/admin`, plus Filament and Livewire assets): confirmed after Filament was installed.
 
-**Step 2. Schema and admin content.** All 15 tables exist and you can enter the Mountain to Sea content.
+**Step 2. Schema and admin content.** Five tables built (`expeditions`, `waypoints`, `expedition_waypoint`, `stories`, `storybook_nodes`) and you can enter the Mountain to Sea content. The other tables come with the steps that use them. The `media` table and the `uuidMorphs` change come with the first feature that uploads a file.
 
-- Contents: migrations as in the Database schema doc (regions and visits not included; see the entries spec), models with UUIDs and soft deletes, morph map, Filament resources for waypoints, stories and the storybook tree, expedition fields, the medialibrary migration change to `uuidMorphs`.
+- Contents: migrations for the five tables above, models with UUIDs and soft deletes, morph map, Filament resources for waypoints, stories and the storybook tree, expedition fields.
 - Spec decides: which list columns and filters each Filament screen needs (basic by default).
 - Done when: one expedition with waypoints and a few stories can be created in the admin, and a few basic Pest tests pass.
 
