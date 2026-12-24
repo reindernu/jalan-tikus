@@ -207,7 +207,9 @@ Two separate channels with different rules.
 
 **Showing tips:** a list (not on the map), with an "open in Google Maps" button (`meta.maps_url` if pasted, else built from coordinates; exact URL format to verify before building). The cap of 2–3 per category is an editorial choice, not enforced in code.
 
-**Location:** if location is denied, entries with a radius stay hidden; the app explains this and offers a retry.
+**Stays list:** approved stay tips for the expedition are shown in a dedicated list, nearest first. Distance is straight-line, calculated on the device using the Haversine formula — no network call, works offline. Without location permission the stays are listed without distance. This replaces the `is_overnight` / `day` columns that were on `expedition_waypoint`.
+
+**Location:** if location is denied, radius-based entries stay hidden and stays are shown without distance; the app explains and offers a retry.
 
 **Freshness:** a "still there?" button lets riders report closed or changed; the tip goes back to the queue. No paid placements, no ratings, no likes.
 

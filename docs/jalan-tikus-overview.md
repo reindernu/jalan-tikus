@@ -60,7 +60,8 @@ The app is silent while riding and useful when you stop. For the pilot it is a w
 **What it does**
 
 - **Map:** the same hand-drawn style as the paper map, with your live position and the waypoints.
-- **Postcards and tips nearby:** an approved postcard or tip appears in a list when you are within its radius (about 1.5 km to start, to tune on the scouting ride). Entries without a radius, such as stays, are always shown. Turn on location to see nearby entries.
+- **Postcards and tips nearby:** an approved postcard or tip appears in a list when you are within its radius (about 1.5 km to start, to tune on the scouting ride). Turn on location to see nearby entries.
+- **Stays:** all approved stay tips for the expedition, nearest first (straight-line distance calculated on the device — works offline). Without location they are still listed, without distance.
 - **More story:** extra context and local voices per waypoint. Audio only plays when you tap it.
 - **Your own records:** photos, voice memos and notes, placed on your map.
 - **Help on request:** the waypoint as a Google Maps link, dead-end warnings for the area.
@@ -132,3 +133,4 @@ Decisions taken on 29 Nov 2026, resolving conflicts between the earlier drafts.
 | Coast | No full coast loop; use the best stretches | "Where the Island Meets the Sea" loop |
 | Jembrana | Waypoints only for now | Full 3-day route |
 | Pilot | One day, Mountain to Sea, from the south, ending at Bias Tugel | — |
+| Stays (24 Dec 2026) | Stays list in the app: all approved stay tips for the expedition, nearest first (straight-line, calculated on device so it works offline). Without location: list without distance. No overnight flag on individual waypoints. | `is_overnight` and `day` columns on expedition\_waypoint |

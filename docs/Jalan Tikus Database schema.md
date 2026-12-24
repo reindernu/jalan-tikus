@@ -118,8 +118,6 @@ The recommended order.
 | expedition\_id | uuid FK | PK together with waypoint\_id |
 | waypoint\_id | uuid FK |  |
 | sort\_order | smallint | Recommended order |
-| day | smallint, nullable | For multi-day expeditions |
-| is\_overnight | boolean, default false | Sleep in or near here |
 
 ### storybook\_nodes
 

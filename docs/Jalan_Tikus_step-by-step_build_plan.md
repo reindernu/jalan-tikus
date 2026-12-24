@@ -84,7 +84,8 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 **Step 8. Tips.** Riders submit tips; you choose which are shown.
 
 - Contents: the same add flow with optional name, required category (eat, stay, view, walk, other) and 0–5 pictures; shown in a list with "open in Google Maps"; radius default per category (stay: always shown); last checked, `ExpireTips` (1 year), "still there?" reports, re-check queue.
-- Done when: a submitted tip goes through the queue, shows in the list and returns to the queue when reported; a tip with 6 pictures is rejected.
+- **Stays list:** a dedicated list of all approved stay tips for the expedition, nearest first. Distance is straight-line, calculated on device (Haversine) — works offline. Without location permission the list appears without distance.
+- Done when: a submitted tip goes through the queue, shows in the list and returns to the queue when reported; a tip with 6 pictures is rejected; stays appear nearest-first with distance, and without distance when location is denied.
 
 **Step 9. Local voices.** Recordings from locals play on tap at a waypoint.
 

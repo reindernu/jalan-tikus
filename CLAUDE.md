@@ -22,6 +22,13 @@ Read `docs/architecture.md` before changing structure. It is binding.
 - Filament may write pure content models directly. Anything with business rules (moderation, kit codes, rider-created items) goes through an Action.
 - Filament tests: Livewire/Pest tests. No Playwright unless Reinder asks.
 - Environments: staging `jalan-tikus-staging.balicompass.net`, production `jalan-tikus.balicompass.net`, each with its own database.
+- Any feature that needs testing by hand comes with seeders, added to DevSeeder.
+
+Seed dev data (local and staging only):
+
+```bash
+ddev exec -d /var/www/html/api php artisan db:seed --class="Database\Seeders\DevSeeder"
+```
 
 ## All commands run inside DDEV (VO)
 
