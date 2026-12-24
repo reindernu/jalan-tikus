@@ -148,7 +148,7 @@ class ExpeditionResource extends Resource
     }
 
     /** @return array<class-string> */
-    public static function getRelationManagers(): array
+    public static function getRelations(): array
     {
         return [
             WaypointsRelationManager::class,

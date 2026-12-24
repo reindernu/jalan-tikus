@@ -11,11 +11,14 @@ use App\Domains\Expedition\Models\Waypoint;
 use App\Domains\Identity\Enums\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Story\Models\Story;
+use App\Filament\Resources\ExpeditionResource;
 use App\Filament\Resources\ExpeditionResource\Pages\CreateExpedition;
 use App\Filament\Resources\ExpeditionResource\Pages\EditExpedition;
 use App\Filament\Resources\ExpeditionResource\RelationManagers\BookRelationManager;
 use App\Filament\Resources\ExpeditionResource\RelationManagers\WaypointsRelationManager;
+use App\Filament\Resources\WaypointResource;
 use App\Filament\Resources\WaypointResource\Pages\CreateWaypoint;
+use App\Filament\Resources\WaypointResource\Pages\EditWaypoint;
 use App\Filament\Resources\WaypointResource\Pages\ListWaypoints;
 use Livewire\Livewire;
 
@@ -26,6 +29,22 @@ function adminUser(): User
 
     return $user;
 }
+
+// — Expedition edit renders relation managers —
+
+it('expedition edit page registers both relation managers', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+
+    $page = Livewire::test(EditExpedition::class, ['record' => $expedition->getRouteKey()]);
+
+    $managers = $page->instance()->getCachedRelationManagers();
+
+    expect($managers)->toHaveCount(2)
+        ->and(array_values($managers))->toContain(WaypointsRelationManager::class)
+        ->and(array_values($managers))->toContain(BookRelationManager::class);
+});
 
 // — Waypoint create —
 
@@ -210,11 +229,59 @@ it('admin can attach a waypoint to an expedition', function () {
     ])
         ->callTableAction('attach', data: [
             'recordId' => $waypoint->id,
-            'sort_order' => 0,
         ])
         ->assertHasNoTableActionErrors();
 
     expect($expedition->waypoints()->where('waypoints.id', $waypoint->id)->exists())->toBeTrue();
+});
+
+it('two waypoints get consecutive sort orders when attached', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+    $waypoint1 = Waypoint::factory()->create();
+    $waypoint2 = Waypoint::factory()->create();
+
+    $manager = Livewire::test(WaypointsRelationManager::class, [
+        'ownerRecord' => $expedition,
+        'pageClass' => EditExpedition::class,
+    ]);
+
+    $manager->callTableAction('attach', data: ['recordId' => $waypoint1->id]);
+    $manager->callTableAction('attach', data: ['recordId' => $waypoint2->id]);
+
+    $order1 = (int) $expedition->waypoints()->where('waypoints.id', $waypoint1->id)->first()->pivot->sort_order;
+    $order2 = (int) $expedition->waypoints()->where('waypoints.id', $waypoint2->id)->first()->pivot->sort_order;
+
+    expect($order1)->toBe(0)->and($order2)->toBe(1);
+});
+
+it('waypoints can be reordered by dragging', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+    $waypoint1 = Waypoint::factory()->create();
+    $waypoint2 = Waypoint::factory()->create();
+    $expedition->waypoints()->attach($waypoint1, ['sort_order' => 0]);
+    $expedition->waypoints()->attach($waypoint2, ['sort_order' => 1]);
+
+    $manager = Livewire::test(WaypointsRelationManager::class, [
+        'ownerRecord' => $expedition,
+        'pageClass' => EditExpedition::class,
+    ]);
+    // waypoint2 moved to first position — expect its sort_order to be lower than waypoint1's
+    Livewire::test(WaypointsRelationManager::class, [
+        'ownerRecord' => $expedition,
+        'pageClass' => EditExpedition::class,
+    ])->call('reorderTable', [$waypoint2->id, $waypoint1->id]);
+
+    $pivot = \Illuminate\Support\Facades\DB::table('expedition_waypoint')
+        ->where('expedition_id', $expedition->id)
+        ->get(['waypoint_id', 'sort_order'])
+        ->keyBy('waypoint_id');
+
+    expect((int) $pivot[$waypoint2->id]->sort_order)
+        ->toBeLessThan((int) $pivot[$waypoint1->id]->sort_order);
 });
 
 it('admin cannot remove a waypoint from an expedition that is used in a book node', function () {
@@ -326,6 +393,80 @@ it('admin cannot delete a book node that has children', function () {
 
     // Parent must still exist
     expect(StorybookNode::find($parent->id))->not->toBeNull();
+});
+
+// — Waypoint attach select label —
+
+it('waypoint attach select option label is the english name', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+    Waypoint::factory()->create(['name' => ['en' => 'Pura Lempuyang']]);
+
+    $manager = Livewire::test(WaypointsRelationManager::class, [
+        'ownerRecord' => $expedition,
+        'pageClass' => EditExpedition::class,
+    ])->mountTableAction('attach');
+
+    $results = $manager->instance()
+        ->callSchemaComponentMethod('mountedActionSchema0.recordId', 'getSearchResultsForJs', ['search' => 'Pura']);
+
+    expect($results)->not->toBeEmpty()
+        ->and(collect($results)->pluck('label')->toArray())->toContain('Pura Lempuyang');
+});
+
+// — Redirects —
+
+it('creating a waypoint redirects to the waypoint list', function () {
+    $this->actingAs(adminUser());
+
+    Livewire::test(CreateWaypoint::class)
+        ->fillForm([
+            'name' => 'Redirect Waypoint',
+            'coordinates' => '-8.5069, 115.2625',
+        ])
+        ->call('create')
+        ->assertRedirect(WaypointResource::getUrl('index'));
+});
+
+it('editing a waypoint redirects to the waypoint list', function () {
+    $this->actingAs(adminUser());
+
+    $waypoint = Waypoint::factory()->create();
+
+    Livewire::test(EditWaypoint::class, ['record' => $waypoint->getRouteKey()])
+        ->call('save')
+        ->assertRedirect(WaypointResource::getUrl('index'));
+});
+
+it('creating an expedition redirects to the expedition edit page', function () {
+    $this->actingAs(adminUser());
+
+    Livewire::test(CreateExpedition::class)
+        ->fillForm([
+            'title' => 'Redirect Test Expedition',
+            'tagline' => 'A ride.',
+            'summary' => 'Go somewhere.',
+            'transport' => Transport::Motorbike->value,
+            'days' => 1,
+            'distance_km' => 50,
+            'difficulty' => Difficulty::Easy->value,
+            'start_area' => 'Kuta',
+            'status' => ExpeditionStatus::Draft->value,
+        ])
+        ->call('create')
+        ->assertRedirectContains('/admin/expeditions/')
+        ->assertRedirectContains('/edit');
+});
+
+it('editing an expedition redirects to the expedition list', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+
+    Livewire::test(EditExpedition::class, ['record' => $expedition->getRouteKey()])
+        ->call('save')
+        ->assertRedirect(ExpeditionResource::getUrl('index'));
 });
 
 // — Waypoint delete guards —

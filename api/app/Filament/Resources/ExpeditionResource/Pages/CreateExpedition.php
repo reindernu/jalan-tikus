@@ -15,6 +15,11 @@ class CreateExpedition extends CreateRecord
 
     protected static string $resource = ExpeditionResource::class;
 
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResourceUrl('edit', ['record' => $this->getRecord()]);
+    }
+
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         if (empty($data['slug'])) {

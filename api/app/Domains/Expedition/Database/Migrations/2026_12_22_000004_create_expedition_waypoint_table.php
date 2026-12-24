@@ -17,8 +17,6 @@ return new class extends Migration
             $table->foreign('expedition_id')->references('id')->on('expeditions')->restrictOnDelete();
             $table->foreign('waypoint_id')->references('id')->on('waypoints')->restrictOnDelete();
             $table->smallInteger('sort_order');
-            $table->smallInteger('day')->nullable();
-            $table->boolean('is_overnight')->default(false);
         });
     }
 

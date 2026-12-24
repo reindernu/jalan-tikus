@@ -9,15 +9,11 @@ use App\Domains\Expedition\Models\StorybookNode;
 use App\Domains\Expedition\Models\Waypoint;
 use Filament\Actions\AttachAction;
 use Filament\Actions\DetachAction;
-use Filament\Actions\EditAction;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use LaraZeus\SpatieTranslatable\Resources\RelationManagers\Concerns\Translatable;
 
 class WaypointsRelationManager extends RelationManager
@@ -26,33 +22,10 @@ class WaypointsRelationManager extends RelationManager
 
     protected static string $relationship = 'waypoints';
 
-    public function form(Schema $form): Schema
-    {
-        return $form->schema([
-            TextInput::make('sort_order')
-                ->label('Sort order')
-                ->required()
-                ->numeric()
-                ->integer()
-                ->minValue(0)
-                ->default(0),
-
-            TextInput::make('day')
-                ->label('Day')
-                ->numeric()
-                ->integer()
-                ->minValue(1)
-                ->nullable(),
-
-            Toggle::make('is_overnight')
-                ->label('Overnight stop')
-                ->default(false),
-        ]);
-    }
-
     public function table(Table $table): Table
     {
         return $table
+            ->recordTitle(fn (Waypoint $record): string => $record->getTranslation('name', 'en'))
             ->reorderable('sort_order')
             ->columns([
                 TextColumn::make('pivot.sort_order')
@@ -62,39 +35,28 @@ class WaypointsRelationManager extends RelationManager
                 TextColumn::make('name')
                     ->label('Name')
                     ->wrap(),
-
-                TextColumn::make('pivot.day')
-                    ->label('Day'),
-
-                IconColumn::make('pivot.is_overnight')
-                    ->label('Overnight')
-                    ->boolean(),
             ])
             ->headerActions([
                 AttachAction::make()
+                    ->recordSelectOptionsQuery(
+                        fn (Builder $query, ?string $search): Builder => filled($search)
+                            ? $query->whereRaw("name->>'en' ilike ?", ['%'.$search.'%'])
+                            : $query
+                    )
                     ->schema(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        TextInput::make('sort_order')
-                            ->label('Sort order')
-                            ->required()
-                            ->numeric()
-                            ->integer()
-                            ->minValue(0)
-                            ->default(0),
-                        TextInput::make('day')
-                            ->label('Day')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(1)
-                            ->nullable(),
-                        Toggle::make('is_overnight')
-                            ->label('Overnight stop')
-                            ->default(false),
                     ])
+                    ->mutateDataUsing(function (array $data): array {
+                        /** @var Expedition $expedition */
+                        $expedition = $this->getOwnerRecord();
+                        $max = $expedition->waypoints()->max('expedition_waypoint.sort_order');
+                        $data['sort_order'] = ($max === null ? -1 : (int) $max) + 1;
+
+                        return $data;
+                    })
                     ->preloadRecordSelect(),
             ])
             ->recordActions([
-                EditAction::make(),
                 DetachAction::make()
                     ->before(function (DetachAction $action, Waypoint $record) {
                         /** @var Expedition $expedition */

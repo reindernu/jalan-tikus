@@ -9,7 +9,9 @@ use App\Domains\Identity\Models\User;
 use App\Domains\Story\Enums\StoryStatus;
 use App\Domains\Story\Enums\StoryType;
 use App\Domains\Story\Models\Story;
+use App\Filament\Resources\StoryResource;
 use App\Filament\Resources\StoryResource\Pages\CreateStory;
+use App\Filament\Resources\StoryResource\Pages\EditStory;
 use App\Filament\Resources\StoryResource\Pages\ListStories;
 use Livewire\Livewire;
 
@@ -80,6 +82,31 @@ it('consent_at is not required for non-local-voice stories in published status',
         ])
         ->call('create')
         ->assertHasNoFormErrors(['consent_at']);
+});
+
+// — Redirects —
+
+it('creating a story redirects to the story list', function () {
+    $this->actingAs(storyAdminUser());
+
+    Livewire::test(CreateStory::class)
+        ->fillForm([
+            'type' => StoryType::Chapter->value,
+            'status' => StoryStatus::Draft->value,
+            'title' => 'Redirect test story',
+        ])
+        ->call('create')
+        ->assertRedirect(StoryResource::getUrl('index'));
+});
+
+it('editing a story redirects to the story list', function () {
+    $this->actingAs(storyAdminUser());
+
+    $story = Story::factory()->create();
+
+    Livewire::test(EditStory::class, ['record' => $story->getRouteKey()])
+        ->call('save')
+        ->assertRedirect(StoryResource::getUrl('index'));
 });
 
 // — Story delete guard —

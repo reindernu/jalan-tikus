@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Domains\Expedition\Models\Expedition;
 use App\Domains\Expedition\Models\StorybookNode;
 use App\Domains\Expedition\Models\Waypoint;
+use App\Domains\Story\Models\Story;
 use Clickbar\Magellan\Data\Geometries\Point;
+use Database\Seeders\DevSeeder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 it('factory creates a waypoint', function () {
@@ -44,4 +46,29 @@ it('factory creates a storybook node', function () {
 it('morph aliases resolve for expedition and waypoint', function () {
     expect(Relation::getMorphedModel('expedition'))->toBe(Expedition::class)
         ->and(Relation::getMorphedModel('waypoint'))->toBe(Waypoint::class);
+});
+
+it('DevSeeder is idempotent', function () {
+    $this->seed(DevSeeder::class);
+
+    $counts = [
+        'expeditions' => Expedition::count(),
+        'waypoints' => Waypoint::count(),
+        'stories' => Story::count(),
+        'nodes' => StorybookNode::count(),
+    ];
+
+    $this->seed(DevSeeder::class);
+
+    expect(Expedition::count())->toBe($counts['expeditions'])
+        ->and(Waypoint::count())->toBe($counts['waypoints'])
+        ->and(Story::count())->toBe($counts['stories'])
+        ->and(StorybookNode::count())->toBe($counts['nodes'])
+        ->and(StorybookNode::whereNotNull('waypoint_id')->count())->toBeGreaterThanOrEqual(2);
+});
+
+it('DevSeeder refuses to run in production', function () {
+    $this->app->detectEnvironment(fn () => 'production');
+
+    expect(fn () => (new DevSeeder)->run())->toThrow(RuntimeException::class);
 });

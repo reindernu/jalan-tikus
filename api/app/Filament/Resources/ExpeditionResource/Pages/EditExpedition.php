@@ -10,6 +10,8 @@ use App\Filament\Resources\ExpeditionResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Tabs;
 use LaraZeus\SpatieTranslatable\Resources\Pages\EditRecord\Concerns\Translatable;
 
 class EditExpedition extends EditRecord
@@ -17,6 +19,22 @@ class EditExpedition extends EditRecord
     use Translatable;
 
     protected static string $resource = ExpeditionResource::class;
+
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
+    public function getRelationManagersContentComponent(): Component
+    {
+        $component = parent::getRelationManagersContentComponent();
+
+        if ($component instanceof Tabs) {
+            $component->contained(true);
+        }
+
+        return $component;
+    }
 
     protected function getHeaderActions(): array
     {

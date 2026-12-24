@@ -76,7 +76,7 @@ class Expedition extends BaseModel
     {
         return $this->belongsToMany(Waypoint::class)
             ->using(ExpeditionWaypoint::class)
-            ->withPivot(['sort_order', 'day', 'is_overnight'])
+            ->withPivot(['sort_order'])
             ->orderByPivot('sort_order');
     }
 

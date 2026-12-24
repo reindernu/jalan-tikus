@@ -14,14 +14,5 @@ class ExpeditionWaypoint extends Pivot
 
     protected $fillable = [
         'sort_order',
-        'day',
-        'is_overnight',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'is_overnight' => 'boolean',
-        ];
-    }
 }
