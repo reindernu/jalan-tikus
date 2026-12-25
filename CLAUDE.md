@@ -60,4 +60,4 @@ Never run composer, npm, php or artisan directly on the host.
 - `api/CLAUDE.md`: backend contracts.
 - `pwa/CLAUDE.md`: frontend rules.
 - `deploy/README.md`: deploy, rollback, failed release.
-- `docs/01_overview.md`: what is built and what is not.
+- `docs/jalan-tikus-overview.md`: what is built and what is not.

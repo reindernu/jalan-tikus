@@ -42,6 +42,7 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Contents: migrations for the five tables above, models with UUIDs and soft deletes, morph map, Filament resources for waypoints, stories and the storybook tree, expedition fields.
 - Spec decides: which list columns and filters each Filament screen needs (basic by default).
 - Done when: one expedition with waypoints and a few stories can be created in the admin, and a few basic Pest tests pass.
+- Done 24 Dec 2026: all conditions met. Filament resources for Waypoint, Story and Expedition, waypoint attachment, and a flat book table (no tree view yet). DevSeeder seeds Mountain to Sea.
 
 **Step 3. Map.** The rider sees waypoints on a MapLibre map.
 
