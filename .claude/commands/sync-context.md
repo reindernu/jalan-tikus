@@ -15,7 +15,7 @@ Scan the repo to see what is actually built, then propose doc updates so the doc
 3. Read every file in docs/.
 
 4. Build a proposal. Edit nothing yet.
-   May propose edits to (to describe what exists): CLAUDE.md files, the status lines in the Step-by-step build plan (what is built, what is not), docs/architecture.md only under "Deviations".
+   May propose edits to (to describe what exists): CLAUDE.md files, the status lines in the Step-by-step build plan (what is built, what is not), docs/architecture.md under "Deviations", and stale file names, paths and the repo block anywhere in docs/architecture.md.
    Report only, never propose edits to: the rules in docs/architecture.md.
    Every difference between a doc and the code is a mismatch item: "Doc says X. Code says Y. Proposed fix: update the doc." Show both versions. Do not decide which is right.
 
