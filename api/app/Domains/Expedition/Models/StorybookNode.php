@@ -10,13 +10,18 @@ use App\Domains\Story\Models\Story;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Openplain\FilamentTreeView\Concerns\HasTreeStructure;
 
 #[UseFactory(StorybookNodeFactory::class)]
 class StorybookNode extends BaseModel
 {
     /** @use HasFactory<StorybookNodeFactory> */
-    use HasFactory;
+    use HasFactory, HasTreeStructure;
+
+    public function getOrderKeyName(): string
+    {
+        return 'sort_order';
+    }
 
     protected $fillable = [
         'expedition_id',
@@ -38,21 +43,9 @@ class StorybookNode extends BaseModel
         return $this->belongsTo(Story::class);
     }
 
-    /** @return BelongsTo<StorybookNode, $this> */
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(StorybookNode::class, 'parent_id');
-    }
-
     /** @return BelongsTo<Waypoint, $this> */
     public function waypoint(): BelongsTo
     {
         return $this->belongsTo(Waypoint::class);
-    }
-
-    /** @return HasMany<StorybookNode, $this> */
-    public function children(): HasMany
-    {
-        return $this->hasMany(StorybookNode::class, 'parent_id');
     }
 }

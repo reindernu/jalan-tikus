@@ -12,9 +12,9 @@ use App\Domains\Identity\Enums\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Story\Models\Story;
 use App\Filament\Resources\ExpeditionResource;
+use App\Filament\Resources\ExpeditionResource\Pages\BookPage;
 use App\Filament\Resources\ExpeditionResource\Pages\CreateExpedition;
 use App\Filament\Resources\ExpeditionResource\Pages\EditExpedition;
-use App\Filament\Resources\ExpeditionResource\RelationManagers\BookRelationManager;
 use App\Filament\Resources\ExpeditionResource\RelationManagers\WaypointsRelationManager;
 use App\Filament\Resources\WaypointResource;
 use App\Filament\Resources\WaypointResource\Pages\CreateWaypoint;
@@ -33,7 +33,7 @@ function adminUser(): User
 
 // — Expedition edit renders relation managers —
 
-it('expedition edit page registers both relation managers', function () {
+it('expedition edit page registers one relation manager', function () {
     $this->actingAs(adminUser());
 
     $expedition = Expedition::factory()->create();
@@ -42,9 +42,8 @@ it('expedition edit page registers both relation managers', function () {
 
     $managers = $page->instance()->getCachedRelationManagers();
 
-    expect($managers)->toHaveCount(2)
-        ->and(array_values($managers))->toContain(WaypointsRelationManager::class)
-        ->and(array_values($managers))->toContain(BookRelationManager::class);
+    expect($managers)->toHaveCount(1)
+        ->and(array_values($managers))->toContain(WaypointsRelationManager::class);
 });
 
 // — Waypoint create —
@@ -309,25 +308,21 @@ it('admin cannot remove a waypoint from an expedition that is used in a book nod
     expect($expedition->waypoints()->where('waypoints.id', $waypoint->id)->exists())->toBeTrue();
 });
 
-// — Book relation manager —
+// — Book page —
 
-it('admin can create a book node for an expedition', function () {
+it('admin can create a book node via BookPage', function () {
     $this->actingAs(adminUser());
 
     $expedition = Expedition::factory()->create();
     $story = Story::factory()->create();
 
-    Livewire::test(BookRelationManager::class, [
-        'ownerRecord' => $expedition,
-        'pageClass' => EditExpedition::class,
-    ])
-        ->callTableAction('create', data: [
+    Livewire::test(BookPage::class, ['record' => $expedition->getRouteKey()])
+        ->callAction('create', data: [
             'story_id' => $story->id,
             'parent_id' => null,
             'waypoint_id' => null,
-            'sort_order' => 0,
         ])
-        ->assertHasNoTableActionErrors();
+        ->assertHasNoActionErrors();
 
     expect(StorybookNode::where('expedition_id', $expedition->id)
         ->where('story_id', $story->id)
@@ -335,36 +330,34 @@ it('admin can create a book node for an expedition', function () {
     )->toBeTrue();
 });
 
-it('book node waypoint dropdown only shows waypoints of this expedition', function () {
+it('new book node gets sort_order after last sibling', function () {
     $this->actingAs(adminUser());
 
     $expedition = Expedition::factory()->create();
-    $waypoint = Waypoint::factory()->create();
-    $expedition->waypoints()->attach($waypoint, ['sort_order' => 0]);
-    $otherWaypoint = Waypoint::factory()->create(); // not attached
+    $story1 = Story::factory()->create();
+    $story2 = Story::factory()->create();
 
-    // Verify the waypoint attached to the expedition IS in the DB
-    expect($expedition->waypoints()->where('waypoints.id', $waypoint->id)->exists())->toBeTrue()
-        ->and($expedition->waypoints()->where('waypoints.id', $otherWaypoint->id)->exists())->toBeFalse();
-});
-
-it('book node parent options exclude the node itself', function () {
-    $this->actingAs(adminUser());
-
-    $expedition = Expedition::factory()->create();
-    $story = Story::factory()->create();
-    $node = StorybookNode::create([
+    StorybookNode::create([
         'expedition_id' => $expedition->id,
-        'story_id' => $story->id,
+        'story_id' => $story1->id,
         'parent_id' => null,
-        'sort_order' => 0,
+        'sort_order' => 1,
     ]);
 
-    // The node cannot select itself as parent — verify by trying to set parent_id to self
-    $node->parent_id = $node->id;
-    expect(fn () => $node->save())->not->toThrow(Exception::class); // DB allows it; exclusion is in the UI
-    // Reverify the exclusion logic is in the options closure (covered by manual review)
-    expect(true)->toBeTrue();
+    Livewire::test(BookPage::class, ['record' => $expedition->getRouteKey()])
+        ->callAction('create', data: [
+            'story_id' => $story2->id,
+            'parent_id' => null,
+            'waypoint_id' => null,
+        ])
+        ->assertHasNoActionErrors();
+
+    $node2 = StorybookNode::where('expedition_id', $expedition->id)
+        ->where('story_id', $story2->id)
+        ->first();
+
+    expect($node2)->not->toBeNull()
+        ->and($node2->sort_order)->toBe(2);
 });
 
 it('admin cannot delete a book node that has children', function () {
@@ -377,7 +370,7 @@ it('admin cannot delete a book node that has children', function () {
         'expedition_id' => $expedition->id,
         'story_id' => $story1->id,
         'parent_id' => null,
-        'sort_order' => 0,
+        'sort_order' => 1,
     ]);
     StorybookNode::create([
         'expedition_id' => $expedition->id,
@@ -386,14 +379,79 @@ it('admin cannot delete a book node that has children', function () {
         'sort_order' => 1,
     ]);
 
-    Livewire::test(BookRelationManager::class, [
-        'ownerRecord' => $expedition,
-        'pageClass' => EditExpedition::class,
-    ])
-        ->callTableAction('delete', $parent);
+    Livewire::test(BookPage::class, ['record' => $expedition->getRouteKey()])
+        ->callAction([
+            'name' => 'delete',
+            'context' => ['recordKey' => $parent->getRouteKey()],
+        ]);
 
-    // Parent must still exist
     expect(StorybookNode::find($parent->id))->not->toBeNull();
+});
+
+it('book page tree can be reordered', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+    $story1 = Story::factory()->create();
+    $story2 = Story::factory()->create();
+    $node1 = StorybookNode::create([
+        'expedition_id' => $expedition->id,
+        'story_id' => $story1->id,
+        'parent_id' => null,
+        'sort_order' => 1,
+    ]);
+    $node2 = StorybookNode::create([
+        'expedition_id' => $expedition->id,
+        'story_id' => $story2->id,
+        'parent_id' => null,
+        'sort_order' => 2,
+    ]);
+
+    Livewire::test(BookPage::class, ['record' => $expedition->getRouteKey()])
+        ->call('reorderTree', [
+            [
+                'nodeId' => $node2->id,
+                'newParentId' => null,
+                'position' => 'before',
+                'referenceId' => $node1->id,
+            ],
+        ]);
+
+    $order1 = (int) StorybookNode::find($node1->id)->sort_order;
+    $order2 = (int) StorybookNode::find($node2->id)->sort_order;
+
+    expect($order2)->toBeLessThan($order1);
+});
+
+it('a book node cannot be created with a parent belonging to another expedition', function () {
+    $this->actingAs(adminUser());
+
+    $expedition = Expedition::factory()->create();
+    $otherExpedition = Expedition::factory()->create();
+    $story = Story::factory()->create();
+    $foreignNode = StorybookNode::create([
+        'expedition_id' => $otherExpedition->id,
+        'story_id' => $story->id,
+        'parent_id' => null,
+        'sort_order' => 1,
+    ]);
+    $story2 = Story::factory()->create();
+
+    Livewire::test(BookPage::class, ['record' => $expedition->getRouteKey()])
+        ->callAction('create', data: [
+            'story_id' => $story2->id,
+            'parent_id' => $foreignNode->id,
+            'waypoint_id' => null,
+        ]);
+
+    // Filament's Select rejects values outside the allowed options, so the foreign
+    // parent_id is nullified before saving. No node for this expedition should have
+    // the foreign node as parent.
+    expect(
+        StorybookNode::where('expedition_id', $expedition->id)
+            ->where('parent_id', $foreignNode->id)
+            ->count()
+    )->toBe(0);
 });
 
 // — Waypoint attach select label —

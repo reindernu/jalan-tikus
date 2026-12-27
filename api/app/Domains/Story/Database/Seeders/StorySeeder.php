@@ -58,6 +58,12 @@ class StorySeeder extends Seeder
                 'title' => 'Getting Around',
                 'body' => 'PLACEHOLDER — The road between Sidemen and Iseh is paved but narrow. Allow extra time in the wet season and watch for trucks on the descent to Kusamba.',
             ],
+            [
+                'type' => StoryType::LocalVoice,
+                'title' => 'A Farmer on the Ridge',
+                'body' => 'PLACEHOLDER — A rice farmer describes the land between Sidemen and Iseh, and what has changed since the road was paved.',
+                'excerpt' => 'PLACEHOLDER — The fields look the same, but fewer people work them.',
+            ],
         ];
     }
 }

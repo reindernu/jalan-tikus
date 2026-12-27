@@ -93,6 +93,10 @@ class ExpeditionSeeder extends Seeder
             ->whereRaw("title->>'en' = ?", ['The Salt Makers of Kusamba'])
             ->firstOrFail();
 
+        $localVoice = Story::withTrashed()
+            ->whereRaw("title->>'en' = ?", ['A Farmer on the Ridge'])
+            ->firstOrFail();
+
         $sidemanWaypoint = Waypoint::withTrashed()
             ->where('slug', 'sidemen-valley')
             ->firstOrFail();
@@ -113,7 +117,16 @@ class ExpeditionSeeder extends Seeder
             ->first();
 
         if ($chapterNode !== null) {
-            $this->seedNode($expedition, $practical, (string) $chapterNode->id, null, 0);
+            $practicalNode = $this->seedNode($expedition, $practical, (string) $chapterNode->id, null, 0);
+
+            // Local voice nested under practical (third level)
+            $practicalNode ??= StorybookNode::where('expedition_id', $expedition->id)
+                ->where('story_id', $practical->id)
+                ->first();
+
+            if ($practicalNode !== null) {
+                $this->seedNode($expedition, $localVoice, (string) $practicalNode->id, null, 0);
+            }
         }
 
         // Salt makers story at Kusamba waypoint

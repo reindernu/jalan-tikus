@@ -8,10 +8,10 @@ use App\Domains\Expedition\Enums\Difficulty;
 use App\Domains\Expedition\Enums\ExpeditionStatus;
 use App\Domains\Expedition\Enums\Transport;
 use App\Domains\Expedition\Models\Expedition;
+use App\Filament\Resources\ExpeditionResource\Pages\BookPage;
 use App\Filament\Resources\ExpeditionResource\Pages\CreateExpedition;
 use App\Filament\Resources\ExpeditionResource\Pages\EditExpedition;
 use App\Filament\Resources\ExpeditionResource\Pages\ListExpeditions;
-use App\Filament\Resources\ExpeditionResource\RelationManagers\BookRelationManager;
 use App\Filament\Resources\ExpeditionResource\RelationManagers\WaypointsRelationManager;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -152,7 +152,6 @@ class ExpeditionResource extends Resource
     {
         return [
             WaypointsRelationManager::class,
-            BookRelationManager::class,
         ];
     }
 
@@ -162,6 +161,7 @@ class ExpeditionResource extends Resource
             'index' => ListExpeditions::route('/'),
             'create' => CreateExpedition::route('/create'),
             'edit' => EditExpedition::route('/{record}/edit'),
+            'book' => BookPage::route('/{record}/book'),
         ];
     }
 

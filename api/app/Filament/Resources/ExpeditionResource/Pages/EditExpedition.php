@@ -7,6 +7,7 @@ namespace App\Filament\Resources\ExpeditionResource\Pages;
 use App\Domains\Expedition\Enums\ExpeditionStatus;
 use App\Domains\Expedition\Models\Expedition;
 use App\Filament\Resources\ExpeditionResource;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
@@ -39,6 +40,11 @@ class EditExpedition extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('book')
+                ->label('Book')
+                ->url(fn (): string => ExpeditionResource::getUrl('book', ['record' => $this->getRecord()]))
+                ->icon('heroicon-o-book-open')
+                ->color('gray'),
             DeleteAction::make(),
             RestoreAction::make(),
         ];
