@@ -43,7 +43,7 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Spec decides: which list columns and filters each Filament screen needs (basic by default).
 - Done when: one expedition with waypoints and a few stories can be created in the admin, and a few basic Pest tests pass.
 - Done 24 Dec 2026: all conditions met. Filament resources for Waypoint, Story and Expedition, waypoint attachment, and a flat book table (no tree view yet). DevSeeder seeds Mountain to Sea.
-- Done 27 Dec 2026: Book tab replaced by a drag-and-drop tree page (`BookPage` via `openplain/filament-tree-view`). Nodes are reorderable up to 3 levels. `StorybookNode` uses `HasTreeStructure`. DevSeeder has a third-level node.
+- Done 27 Dec 2026: Book tab replaced by a drag-and-drop tree page (`BookPage` via `openplain/filament-tree-view`). Nodes are reorderable up to 3 levels. `Story` uses `HasTreeStructure`; dragging saves immediately (autoSave) with a success notification. DevSeeder seeds Mountain to Sea chapters and one waypoint story.
 
 **Step 3. Map.** The rider sees waypoints on a MapLibre map.
 

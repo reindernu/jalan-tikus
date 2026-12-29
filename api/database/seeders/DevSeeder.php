@@ -7,7 +7,9 @@ namespace Database\Seeders;
 use App\Domains\Expedition\Database\Seeders\ExpeditionSeeder;
 use App\Domains\Expedition\Database\Seeders\WaypointSeeder;
 use App\Domains\Identity\Database\Seeders\RoleSeeder;
-use App\Domains\Story\Database\Seeders\StorySeeder;
+use App\Domains\Info\Database\Seeders\PracticalSeeder;
+use App\Domains\Info\Database\Seeders\StorySeeder;
+use App\Domains\Info\Database\Seeders\VoiceSeeder;
 use Illuminate\Database\Seeder;
 
 class DevSeeder extends Seeder
@@ -20,9 +22,11 @@ class DevSeeder extends Seeder
 
         $this->call([
             RoleSeeder::class,
-            StorySeeder::class,
             WaypointSeeder::class,
             ExpeditionSeeder::class,
+            StorySeeder::class,
+            VoiceSeeder::class,
+            PracticalSeeder::class,
         ]);
     }
 }

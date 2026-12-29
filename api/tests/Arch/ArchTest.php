@@ -8,18 +8,19 @@ use Illuminate\Foundation\Http\FormRequest;
 
 arch('Shared depends on no other domain')
     ->expect('App\Domains\Shared')
-    ->not->toUse(['App\Domains\Identity', 'App\Domains\Story', 'App\Domains\Expedition']);   // add every other domain here
+    ->not->toUse(['App\Domains\Identity', 'App\Domains\Info', 'App\Domains\Expedition']);   // add every other domain here
 
-arch('Story imports only Identity or Shared')
-    ->expect('App\Domains\Story')
-    ->not->toUse(['App\Domains\Expedition']);   // add future business domains here
+arch('Info imports only Identity or Shared')
+    ->expect('App\Domains\Info')
+    ->not->toUse(['App\Domains\Expedition'])   // add future business domains here
+    ->ignoring('App\Domains\Info\Database\Seeders');   // seeders may reference sibling domains for fixtures
 
-arch('Expedition imports only Story, Identity or Shared')
+arch('Expedition imports only Info, Identity or Shared')
     ->expect('App\Domains\Expedition')
     ->not->toUse(['App\Domains\Kit', 'App\Domains\Entry']);   // add future business domains here
 
 arch('Actions never see HTTP (D28)')
-    ->expect(['App\Domains\Shared\Actions', 'App\Domains\Identity\Actions'])   // add each new domain
+    ->expect(['App\Domains\Shared\Actions', 'App\Domains\Identity\Actions', 'App\Domains\Expedition\Actions'])   // add each new domain
     ->not->toUse(['Illuminate\Http', 'Illuminate\Support\Facades\Request', 'Illuminate\Support\Facades\Auth']);
 
 arch('Queries never see HTTP')

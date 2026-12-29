@@ -119,6 +119,8 @@ The recommended order.
 | waypoint\_id | uuid FK |  |
 | sort\_order | smallint | Recommended order |
 
+No `day`, `is_overnight`, or `warning` columns. `warning` lives on `waypoints` (not here). `day` and `is_overnight` are not built.
+
 ### storybook\_nodes
 
 The book's tree per expedition, plus placement on the map.

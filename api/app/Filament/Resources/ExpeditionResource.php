@@ -12,6 +12,7 @@ use App\Filament\Resources\ExpeditionResource\Pages\BookPage;
 use App\Filament\Resources\ExpeditionResource\Pages\CreateExpedition;
 use App\Filament\Resources\ExpeditionResource\Pages\EditExpedition;
 use App\Filament\Resources\ExpeditionResource\Pages\ListExpeditions;
+use App\Filament\Resources\ExpeditionResource\RelationManagers\PracticalsRelationManager;
 use App\Filament\Resources\ExpeditionResource\RelationManagers\WaypointsRelationManager;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -152,6 +153,7 @@ class ExpeditionResource extends Resource
     {
         return [
             WaypointsRelationManager::class,
+            PracticalsRelationManager::class,
         ];
     }
 

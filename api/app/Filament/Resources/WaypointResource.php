@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources;
 
-use App\Domains\Expedition\Models\StorybookNode;
 use App\Domains\Expedition\Models\Waypoint;
+use App\Domains\Info\Models\Story;
+use App\Domains\Info\Models\Voice;
 use App\Filament\Resources\WaypointResource\Pages\CreateWaypoint;
 use App\Filament\Resources\WaypointResource\Pages\EditWaypoint;
 use App\Filament\Resources\WaypointResource\Pages\ListWaypoints;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor\MentionProvider;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -72,6 +75,35 @@ class WaypointResource extends Resource
                 ->unique(table: 'waypoints', column: 'slug', ignoreRecord: true)
                 ->helperText('Leave blank to auto-generate from English name. Slugs do not change on rename.'),
 
+            RichEditor::make('description')
+                ->label('Description')
+                ->columnSpanFull()
+                ->disableToolbarButtons(['attachFiles'])
+                ->mentions([
+                    MentionProvider::make('@')
+                        ->getSearchResultsUsing(function (string $search): array {
+                            return Waypoint::query()
+                                ->when($search, fn ($q) => $q->whereRaw("name->>'en' ilike ?", ["%{$search}%"]))
+                                ->limit(10)
+                                ->get()
+                                ->mapWithKeys(fn (Waypoint $w): array => [
+                                    (string) $w->id => $w->getTranslation('name', app()->getLocale()),
+                                ])
+                                ->toArray();
+                        })
+                        ->getLabelsUsing(static function (array $ids): array {
+                            /** @var array<string, string> $labels */
+                            $labels = Waypoint::whereIn('id', $ids)
+                                ->get()
+                                ->mapWithKeys(fn (Waypoint $w) => [
+                                    (string) $w->id => $w->getTranslation('name', app()->getLocale()),
+                                ])
+                                ->toArray();
+
+                            return $labels;
+                        }),
+                ]),
+
             Textarea::make('warning')
                 ->label('Warning')
                 ->maxLength(500)
@@ -115,11 +147,21 @@ class WaypointResource extends Resource
                             $action->halt();
                         }
 
-                        if (StorybookNode::where('waypoint_id', $record->id)->exists()) {
+                        if (Story::where('waypoint_id', $record->id)->exists()) {
                             Notification::make()
                                 ->danger()
                                 ->title('Cannot delete')
-                                ->body('This waypoint is referenced by a book node. Remove it from all books first.')
+                                ->body('This waypoint has stories linked to it. Remove all waypoint stories first.')
+                                ->send();
+
+                            $action->halt();
+                        }
+
+                        if (Voice::where('waypoint_id', $record->id)->exists()) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Cannot delete')
+                                ->body('This waypoint has voices linked to it. Remove all waypoint voices first.')
                                 ->send();
 
                             $action->halt();

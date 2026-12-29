@@ -8,6 +8,8 @@ use App\Domains\Expedition\Database\Factories\ExpeditionFactory;
 use App\Domains\Expedition\Enums\Difficulty;
 use App\Domains\Expedition\Enums\ExpeditionStatus;
 use App\Domains\Expedition\Enums\Transport;
+use App\Domains\Info\Models\Practical;
+use App\Domains\Info\Models\Story;
 use App\Domains\Shared\Models\BaseModel;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -80,9 +82,17 @@ class Expedition extends BaseModel
             ->orderByPivot('sort_order');
     }
 
-    /** @return HasMany<StorybookNode, $this> */
-    public function storybookNodes(): HasMany
+    /** @return HasMany<Story, $this> */
+    public function stories(): HasMany
     {
-        return $this->hasMany(StorybookNode::class);
+        return $this->hasMany(Story::class);
+    }
+
+    /** @return BelongsToMany<Practical, $this, ExpeditionPractical, 'pivot'> */
+    public function practicals(): BelongsToMany
+    {
+        return $this->belongsToMany(Practical::class)
+            ->using(ExpeditionPractical::class)
+            ->orderBy('expedition_practical.sort_order');
     }
 }

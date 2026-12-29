@@ -3,9 +3,8 @@
 declare(strict_types=1);
 
 use App\Domains\Expedition\Models\Expedition;
-use App\Domains\Expedition\Models\StorybookNode;
 use App\Domains\Expedition\Models\Waypoint;
-use App\Domains\Story\Models\Story;
+use App\Domains\Info\Models\Story;
 use Clickbar\Magellan\Data\Geometries\Point;
 use Database\Seeders\DevSeeder;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -37,10 +36,10 @@ it('factory creates an expedition', function () {
         ->and($expedition->slug)->not->toBeNull();
 });
 
-it('factory creates a storybook node', function () {
-    $node = StorybookNode::factory()->create();
+it('factory creates a story', function () {
+    $story = Story::factory()->create();
 
-    expect($node->id)->not->toBeNull();
+    expect($story->id)->not->toBeNull();
 });
 
 it('morph aliases resolve for expedition and waypoint', function () {
@@ -55,7 +54,6 @@ it('DevSeeder is idempotent', function () {
         'expeditions' => Expedition::count(),
         'waypoints' => Waypoint::count(),
         'stories' => Story::count(),
-        'nodes' => StorybookNode::count(),
     ];
 
     $this->seed(DevSeeder::class);
@@ -63,8 +61,7 @@ it('DevSeeder is idempotent', function () {
     expect(Expedition::count())->toBe($counts['expeditions'])
         ->and(Waypoint::count())->toBe($counts['waypoints'])
         ->and(Story::count())->toBe($counts['stories'])
-        ->and(StorybookNode::count())->toBe($counts['nodes'])
-        ->and(StorybookNode::whereNotNull('waypoint_id')->count())->toBeGreaterThanOrEqual(2);
+        ->and(Story::whereNotNull('waypoint_id')->count())->toBeGreaterThanOrEqual(1);
 });
 
 it('DevSeeder refuses to run in production', function () {

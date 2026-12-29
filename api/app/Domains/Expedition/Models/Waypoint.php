@@ -26,7 +26,7 @@ class Waypoint extends BaseModel
     use HasFactory, HasSlug, HasTranslations, SoftDeletes;
 
     /** @var list<string> */
-    protected array $translatable = ['name', 'warning'];
+    protected array $translatable = ['name', 'warning', 'description'];
 
     protected $hidden = ['location'];
 
@@ -35,6 +35,7 @@ class Waypoint extends BaseModel
         'name',
         'location',
         'warning',
+        'description',
         'google_maps_url',
     ];
 

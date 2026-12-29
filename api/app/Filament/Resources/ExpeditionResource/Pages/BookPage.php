@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace App\Filament\Resources\ExpeditionResource\Pages;
 
 use App\Domains\Expedition\Models\Expedition;
-use App\Domains\Expedition\Models\StorybookNode;
 use App\Domains\Expedition\Models\Waypoint;
-use App\Domains\Story\Enums\StoryType;
-use App\Domains\Story\Models\Story;
+use App\Domains\Info\Enums\StoryStatus;
+use App\Domains\Info\Models\Story;
 use App\Filament\Resources\ExpeditionResource;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor\MentionProvider;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
@@ -30,73 +32,71 @@ class BookPage extends TreeRelationPage
 {
     protected static string $resource = ExpeditionResource::class;
 
-    protected static string $relationship = 'storybookNodes';
+    protected static string $relationship = 'stories';
 
     protected static ?string $title = 'Book';
 
     /**
-     * @return Builder<StorybookNode>|HasMany<StorybookNode, Expedition>
+     * @return Builder<Story>|HasMany<Story, Expedition>
      */
     public function getTreeQuery(): Builder|Relation
     {
-        return $this->getRelationship()->with(['story', 'waypoint']);
+        return $this->getRelationship()->whereNull('waypoint_id');
+    }
+
+    /** @param array<int, array<string, mixed>> $moves */
+    public function reorderTree(array $moves): void
+    {
+        if (empty($moves)) {
+            return;
+        }
+        parent::reorderTree($moves);
+        Notification::make()
+            ->success()
+            ->title(__('Order saved'))
+            ->send();
     }
 
     public function tree(Tree $tree): Tree
     {
-        $page = $this;
-
         return $tree
+            ->autoSave()
             ->fields([
-                TextField::make('story_title')
+                TextField::make('title')
                     ->formatStateUsing(function (mixed $state, Model $record): string {
-                        /** @var StorybookNode $record */
-                        return $record->story?->getTranslation('title', app()->getLocale()) ?? '—';
+                        /** @var Story $record */
+                        return $record->getTranslation('title', app()->getLocale());
                     }),
-                TextField::make('story_type')
+                TextField::make('status')
                     ->formatStateUsing(function (mixed $state, Model $record): string {
-                        /** @var StorybookNode $record */
-                        $storyType = $record->story?->getAttribute('type');
+                        /** @var Story $record */
+                        $status = $record->getAttribute('status');
 
-                        if (! $storyType instanceof StoryType) {
-                            return '—';
-                        }
-
-                        return ucfirst(str_replace('_', ' ', $storyType->value));
-                    })
-                    ->color('gray'),
-                TextField::make('waypoint_name')
-                    ->formatStateUsing(function (mixed $state, Model $record): string {
-                        /** @var StorybookNode $record */
-                        return $record->waypoint?->getTranslation('name', app()->getLocale()) ?? '';
+                        return $status instanceof StoryStatus ? ucfirst($status->value) : '—';
                     })
                     ->color('gray'),
             ])
-            ->maxDepth(3)
+            ->maxDepth(2)
             ->recordActions([
                 EditAction::make()
-                    ->mutateDataUsing(function (array $data) use ($page): array {
-                        /** @var Expedition $expedition */
-                        $expedition = $page->getOwnerRecord();
-
-                        if (! empty($data['waypoint_id'])) {
-                            abort_unless(
-                                $expedition->waypoints()->where('waypoints.id', $data['waypoint_id'])->exists(),
-                                403
-                            );
+                    ->mutateDataUsing(function (array $data): array {
+                        if (isset($data['title']) && is_string($data['title'])) {
+                            $data['title'] = ['en' => $data['title']];
                         }
-
+                        if (array_key_exists('body', $data)) {
+                            $data['body'] = ['en' => $data['body']];
+                        }
                         unset($data['parent_id']);
 
                         return $data;
                     }),
                 DeleteAction::make()
-                    ->before(function (DeleteAction $action, StorybookNode $record): void {
+                    ->before(function (DeleteAction $action, Story $record): void {
                         if ($record->children()->exists()) {
                             Notification::make()
                                 ->danger()
                                 ->title('Cannot delete')
-                                ->body('Remove all child nodes first.')
+                                ->body('Remove all child stories first.')
                                 ->send();
                             $action->halt();
                         }
@@ -110,59 +110,68 @@ class BookPage extends TreeRelationPage
         $expedition = $this->getOwnerRecord();
 
         return $schema->schema([
-            Select::make('story_id')
-                ->label('Story')
+            TextInput::make('title')
+                ->label('Title')
                 ->required()
-                ->options(fn (): array => Story::orderBy('id')
-                    ->get()
-                    ->mapWithKeys(fn (Story $s): array => [
-                        $s->id => $s->getTranslation('title', app()->getLocale()),
-                    ])
-                    ->toArray()
-                )
-                ->searchable(),
+                ->maxLength(255),
 
-            Select::make('waypoint_id')
-                ->label('Waypoint')
-                ->nullable()
-                ->options(function () use ($expedition): array {
-                    return Waypoint::whereHas(
-                        'expeditions',
-                        fn (Builder $q) => $q->where('expeditions.id', $expedition->id)
-                    )
-                        ->get()
-                        ->mapWithKeys(fn (Waypoint $w): array => [
-                            $w->id => $w->getTranslation('name', app()->getLocale()),
-                        ])
-                        ->toArray();
-                }),
+            Select::make('status')
+                ->label('Status')
+                ->required()
+                ->options(collect(StoryStatus::cases())->mapWithKeys(
+                    fn (StoryStatus $s) => [$s->value => ucfirst($s->value)]
+                ))
+                ->default(StoryStatus::Draft->value),
 
             Select::make('parent_id')
-                ->label('Parent node')
+                ->label('Parent chapter')
                 ->nullable()
-                ->hidden(fn (?StorybookNode $record): bool => $record !== null)
+                ->hidden(fn (?Story $record): bool => $record !== null)
                 ->options(function () use ($expedition): array {
-                    return StorybookNode::where('expedition_id', $expedition->id)
-                        ->where(fn (Builder $q) => $q
-                            ->whereNull('parent_id')
-                            ->orWhere(fn (Builder $q2) => $q2
-                                ->whereNotNull('parent_id')
-                                ->whereHas('parent', fn (Builder $q3) => $q3->whereNull('parent_id'))
-                            )
-                        )
-                        ->with('story')
+                    return Story::where('expedition_id', $expedition->id)
+                        ->whereNull('parent_id')
+                        ->whereNull('waypoint_id')
                         ->get()
-                        ->mapWithKeys(fn (StorybookNode $n): array => [
-                            $n->id => $n->story?->getTranslation('title', app()->getLocale()) ?? '(no story)',
+                        ->mapWithKeys(fn (Story $s): array => [
+                            $s->id => $s->getTranslation('title', app()->getLocale()),
                         ])
                         ->toArray();
                 }),
 
-            TextEntry::make('parent_label')
-                ->label('Parent node')
-                ->visible(fn (?StorybookNode $record): bool => $record !== null)
-                ->state(fn (?StorybookNode $record): string => $record?->parent?->story?->getTranslation('title', app()->getLocale()) ?? 'Top level'
+            TextEntry::make('parent_chapter')
+                ->label('Parent chapter')
+                ->visible(fn (?Story $record): bool => $record !== null)
+                ->state(fn (?Story $record): string => $record?->parent?->getTranslation('title', app()->getLocale()) ?? 'Top level'
                 ),
+
+            RichEditor::make('body')
+                ->label('Body')
+                ->columnSpanFull()
+                ->disableToolbarButtons(['attachFiles'])
+                ->mentions([
+                    MentionProvider::make('@')
+                        ->getSearchResultsUsing(function (string $search): array {
+                            return Waypoint::query()
+                                ->when($search, fn ($q) => $q->whereRaw("name->>'en' ilike ?", ["%{$search}%"]))
+                                ->limit(10)
+                                ->get()
+                                ->mapWithKeys(fn (Waypoint $w): array => [
+                                    (string) $w->id => $w->getTranslation('name', app()->getLocale()),
+                                ])
+                                ->toArray();
+                        })
+                        ->getLabelsUsing(static function (array $ids): array {
+                            /** @var array<string, string> $labels */
+                            $labels = Waypoint::whereIn('id', $ids)
+                                ->get()
+                                ->mapWithKeys(fn (Waypoint $w) => [
+                                    (string) $w->id => $w->getTranslation('name', app()->getLocale()),
+                                ])
+                                ->toArray();
+
+                            return $labels;
+                        }),
+                ]),
         ]);
     }
 
@@ -181,27 +190,20 @@ class BookPage extends TreeRelationPage
                     /** @var Expedition $expedition */
                     $expedition = $page->getOwnerRecord();
 
-                    if (! empty($data['parent_id'])) {
-                        abort_unless(
-                            StorybookNode::where('expedition_id', $expedition->id)
-                                ->where('id', $data['parent_id'])
-                                ->exists(),
-                            403
-                        );
+                    $data['title'] = ['en' => $data['title'] ?? ''];
+
+                    if (array_key_exists('body', $data)) {
+                        $data['body'] = ['en' => $data['body']];
                     }
 
-                    if (! empty($data['waypoint_id'])) {
-                        abort_unless(
-                            $expedition->waypoints()->where('waypoints.id', $data['waypoint_id'])->exists(),
-                            403
-                        );
-                    }
+                    $data['waypoint_id'] = null;
 
-                    $maxOrder = StorybookNode::where('expedition_id', $expedition->id)
+                    $maxOrder = Story::where('expedition_id', $expedition->id)
+                        ->whereNull('waypoint_id')
                         ->where('parent_id', $data['parent_id'] ?? null)
                         ->max('sort_order');
 
-                    $data['sort_order'] = ($maxOrder ?? 0) + 1;
+                    $data['sort_order'] = ($maxOrder ?? -1) + 1;
 
                     return $data;
                 }),
