@@ -20,6 +20,7 @@ use App\Filament\Resources\WaypointResource;
 use App\Filament\Resources\WaypointResource\Pages\CreateWaypoint;
 use App\Filament\Resources\WaypointResource\Pages\EditWaypoint;
 use App\Filament\Resources\WaypointResource\Pages\ListWaypoints;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 function adminUser(): User
@@ -275,7 +276,7 @@ it('waypoints can be reordered by dragging', function () {
         'pageClass' => EditExpedition::class,
     ])->call('reorderTable', [$waypoint2->id, $waypoint1->id]);
 
-    $pivot = \Illuminate\Support\Facades\DB::table('expedition_waypoint')
+    $pivot = DB::table('expedition_waypoint')
         ->where('expedition_id', $expedition->id)
         ->get(['waypoint_id', 'sort_order'])
         ->keyBy('waypoint_id');
