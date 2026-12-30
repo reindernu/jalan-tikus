@@ -35,10 +35,6 @@ class WaypointsRelationManager extends RelationManager
             ->reorderable('sort_order')
             ->afterReordering(fn () => Notification::make()->success()->title(__('Order saved'))->send())
             ->columns([
-                TextColumn::make('pivot.sort_order')
-                    ->label('Order')
-                    ->sortable(),
-
                 TextColumn::make('name')
                     ->label('Name')
                     ->wrap(),
