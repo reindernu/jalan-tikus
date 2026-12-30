@@ -37,13 +37,14 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Left out of step 1: the map, PostGIS tables, and backups (see step 6).
 - Verified on the ground: PostGIS 3.7 enabled in both databases at step 1 (PostgreSQL 18.7). The exact paths Nginx must send to Laravel for Filament (`/api`, `/admin`, plus Filament and Livewire assets): confirmed after Filament was installed.
 
-**Step 2. Schema and admin content.** Five tables built (`expeditions`, `waypoints`, `expedition_waypoint`, `stories`, `storybook_nodes`) and you can enter the Mountain to Sea content. The other tables come with the steps that use them. The `media` table and the `uuidMorphs` change come with the first feature that uploads a file.
+**Step 2. Schema and admin content.** Seven tables: `expeditions`, `waypoints`, `expedition_waypoint`, `stories`, `voices`, `practicals`, `expedition_practical` (`storybook_nodes` built then dropped; see Done entries). You can enter the Mountain to Sea content. The `media` table and the `uuidMorphs` change come with the first feature that uploads a file.
 
-- Contents: migrations for the five tables above, models with UUIDs and soft deletes, morph map, Filament resources for waypoints, stories and the storybook tree, expedition fields.
+- Contents: migrations for the tables above, models with UUIDs and soft deletes, morph map, Filament resources for Waypoint, Story (book tree), Expedition, Voice and Practical.
 - Spec decides: which list columns and filters each Filament screen needs (basic by default).
 - Done when: one expedition with waypoints and a few stories can be created in the admin, and a few basic Pest tests pass.
 - Done 24 Dec 2026: all conditions met. Filament resources for Waypoint, Story and Expedition, waypoint attachment, and a flat book table (no tree view yet). DevSeeder seeds Mountain to Sea.
 - Done 27 Dec 2026: Book tab replaced by a drag-and-drop tree page (`BookPage` via `openplain/filament-tree-view`). Nodes are reorderable up to 3 levels. `Story` uses `HasTreeStructure`; dragging saves immediately (autoSave) with a success notification. DevSeeder seeds Mountain to Sea chapters and one waypoint story.
+- Done 28 Dec 2026: Info domain. `App\Domains\Story` replaced by `App\Domains\Info`, which holds `Story`, `Voice`, and `Practical` models with migrations, factories, seeders, events, and `InfoServiceProvider`. `StorybookNode` removed; `Story` is now the tree node via `HasTreeStructure`. Filament resources for `Practical` and `Voice` added. New tables: `voices`, `practicals`, `expedition_practical`. Dependency chain: Shared ← Identity ← Info ← Expedition.
 
 **Step 3. Map.** The rider sees waypoints on a MapLibre map.
 
@@ -89,10 +90,10 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - **Stays list:** a dedicated list of all approved stay tips for the expedition, nearest first. Distance is straight-line, calculated on device (Haversine) — works offline. Without location permission the list appears without distance.
 - Done when: a submitted tip goes through the queue, shows in the list and returns to the queue when reported; a tip with 6 pictures is rejected; stays appear nearest-first with distance, and without distance when location is denied.
 
-**Step 9. Local voices.** Recordings from locals play on tap at a waypoint.
+**Step 9. Voice audio and player.** The `Voice` model, migrations, and Filament admin form (without audio upload) are built (Step 2, 28 Dec 2026). What remains: audio upload and media storage in the Filament admin, and the rider-facing player in the app.
 
-- Contents: `local_voice` stories with audio, contributor name and description, spoken language, required consent date, player on the waypoint.
-- Done when: a voice plays on a waypoint, and a voice without consent cannot be published.
+- Contents: audio file upload in the `VoiceResource` admin (`audio` media collection, m4a conversion via ffmpeg), and the voice player in the PWA.
+- Done when: a voice plays on a waypoint in the app; a voice without `consent_at` cannot be published.
 
 ## Steps 10 and 11: ready for the paid pilot
 

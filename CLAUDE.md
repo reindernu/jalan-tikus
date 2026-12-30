@@ -23,6 +23,7 @@ Read `docs/architecture.md` before changing structure. It is binding.
 - Filament tests: Livewire/Pest tests. No Playwright unless Reinder asks.
 - Environments: staging `jalan-tikus-staging.balicompass.net`, production `jalan-tikus.balicompass.net`, each with its own database.
 - Any feature that needs testing by hand comes with seeders, added to DevSeeder.
+- Do not write server paths, hostnames or environment URLs in newly written docs.
 
 Seed dev data (local and staging only):
 

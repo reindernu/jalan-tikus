@@ -6,12 +6,12 @@ Nov 30, 2026 · @Reinder
 
 ## Overview and conventions
 
-15 own tables in three layers, plus the tables spatie/laravel-permission and Laravel add. Geography and content are global and reusable; structure is per expedition; riders add entries on top.
+17 own tables in three layers, plus the tables spatie/laravel-permission and Laravel add. Geography and content are global and reusable; structure is per expedition; riders add entries on top.
 
 | Layer | Tables |
 | --- | --- |
-| Global (geography and content, by Reinder) | `waypoints`, `stories`, `media` |
-| Per expedition (structure) | `expeditions`, `expedition_waypoint`, `storybook_nodes`, `kits` |
+| Global (geography and content, by Reinder) | `waypoints`, `stories`, `voices`, `practicals`, `media` |
+| Per expedition (structure) | `expeditions`, `expedition_waypoint`, `expedition_practical`, `kits` |
 | Riders | `users`, `kit_user`, `entries`, `check_ins`, `entry_views`, `entry_reports`, `consents`, `login_tokens` |
 
 **Conventions**
@@ -42,19 +42,49 @@ Places on the map. Global.
 
 ### stories
 
-All content by Reinder, including local voices. No links: placement happens through `storybook_nodes`.
+Expedition-scoped content by Reinder. Each story belongs to one expedition and is never shared between expeditions. Stories are the tree nodes of the book (`HasTreeStructure`): a story with no `parent_id` is top-level; `waypoint_id` places it at a waypoint.
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | uuid PK |  |
-| type | varchar enum | `intro`, `chapter`, `story`, `local_voice`, `practical` |
+| expedition\_id | uuid FK → expeditions, nullable | Which expedition's book; null = orphan (draft) |
+| parent\_id | uuid FK → stories, nullable | Parent node in the book tree; null = top level |
+| waypoint\_id | uuid FK → waypoints, nullable | Placed at a waypoint; null = expedition-level |
+| sort\_order | smallint, default 0 | Order under the parent |
 | title | jsonb (T) |  |
 | body | jsonb (T), nullable | Markdown |
-| excerpt | jsonb (T), nullable | Short teaser for map popups |
-| contributor\_name | varchar, nullable | For `local_voice`: "Made" |
+| status | varchar enum | `draft`, `published` |
+| timestamps, deleted\_at |  | Index: (expedition\_id, parent\_id, sort\_order) |
+
+### voices
+
+Voices from local contributors. Global: not tied to a single expedition. A voice is either placed at a waypoint (`waypoint_id`) or in an area (`location` + `radius_m`). Waypoint voices are also printed as text in the story book; area voices are app-only. `consent_at` is required for publication.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | uuid PK |  |
+| waypoint\_id | uuid FK → waypoints, nullable | At a waypoint; null = area voice |
+| radius\_m | integer, nullable | Area voice: shown within this radius |
+| location | geography(Point, 4326), nullable | Area voice: centre point. GiST index |
+| title | jsonb (T) |  |
+| body | jsonb (T), nullable | Markdown |
+| contributor\_name | varchar, nullable | "Made" |
 | contributor\_description | jsonb (T), nullable | "Salt maker in Kusamba" |
-| spoken\_language | varchar(5), nullable | Language of the recording: `ban`, `id`, `en` |
-| consent\_at | timestamptz, nullable | Required for `local_voice` |
+| spoken\_language | varchar(5), nullable | `ban`, `id`, `en` |
+| consent\_at | timestamptz, nullable | Required for publication |
+| status | varchar enum | `draft`, `published` |
+| timestamps, deleted\_at |  |  |
+
+### practicals
+
+Practical information (transport, weather, gear). Global. If `add_to_every_expedition` is set, the practical is automatically attached to all expeditions on save via `PracticalSwitchedOn` event.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | uuid PK |  |
+| title | jsonb (T) |  |
+| body | jsonb (T), nullable | Markdown |
+| add\_to\_every\_expedition | boolean, default false | Auto-attach to all expeditions on save |
 | status | varchar enum | `draft`, `published` |
 | timestamps, deleted\_at |  |  |
 
@@ -121,21 +151,15 @@ The recommended order.
 
 No `day`, `is_overnight`, or `warning` columns. `warning` lives on `waypoints` (not here). `day` and `is_overnight` are not built.
 
-### storybook\_nodes
+### expedition\_practical
 
-The book's tree per expedition, plus placement on the map.
+Links a practical to an expedition with a display order.
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| id | uuid PK |  |
-| expedition\_id | uuid FK → expeditions | Always set: which book |
-| story\_id | uuid FK → stories | Which content |
-| parent\_id | uuid FK → storybook\_nodes, nullable | Under which node; null = top level |
-| waypoint\_id | uuid FK → waypoints, nullable | Placed at a waypoint |
-| sort\_order | smallint | Order under the parent |
-| timestamps |  |  |
-
-No waypoint = the story applies to the whole expedition.
+| expedition\_id | uuid FK | PK together with practical\_id |
+| practical\_id | uuid FK |  |
+| sort\_order | smallint, default 0 |  |
 
 ### kits
 
@@ -283,18 +307,12 @@ Single-use magic links. A signed URL alone can't be made single-use, so the toke
 
 | Rule | Where |
 | --- | --- |
-| A node's waypoint belongs to the same expedition | App validation (via `expedition_waypoint`) |
-| A node's parent is in the same expedition | App validation |
-| `local_voice` stories need `consent_at` when published | App validation |
+| Voices need `consent_at` when published | App validation |
 | A waypoint cannot be deleted while it is used in an expedition | App, Filament delete guard |
-| A waypoint cannot be deleted while a storybook node references it | App, Filament delete guard |
-| A waypoint cannot be removed from an expedition while a storybook node in that expedition references it | App, Filament detach guard |
-| A story cannot be deleted while a storybook node references it | App, Filament delete guard |
-| A storybook node cannot be deleted while it has children | App, Filament delete guard |
 | Tips need a category and location; postcards need a message | App validation per entry type |
 | Tips and postcards are always shared and start as `pending` | App, on create |
 | A postcard never shows its position or a map button in the app | PWA (UI) |
 | A kit never has more riders than `max_riders` | App, on join |
 | Tips past `expires_at` go back to the re-check queue | Scheduled job |
 
-**Indexes beyond PKs and FKs:** GiST on all geography columns; `entries (type, status)`, `entries (entryable_type, entryable_id)`, `storybook_nodes (expedition_id, parent_id, sort_order)`, `check_ins (user_id, created_at)`.
+**Indexes beyond PKs and FKs:** GiST on all geography columns; `entries (type, status)`, `entries (entryable_type, entryable_id)`, `stories (expedition_id, parent_id, sort_order)`, `check_ins (user_id, created_at)`.

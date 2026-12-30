@@ -51,6 +51,8 @@ The kit has four pieces. The physical materials are the core; the phone supports
 | Field logbook | Light prompts (Where? What did I notice? Something I didn't expect. A sound I remember. Three words.) plus blank space and room for photos. Used at stops, never while riding. | A6, spiral |
 | Conversation companion | Everyday phrases to start and continue a conversation, with translation and sentence-level pronunciation. The same in every kit, so it is printed in bulk and useful for the rest of the holiday. | A6, spiral |
 
+Printed book order: chapters, then "At the waypoints", then after-ride. Chapters explain the island; waypoint pages cover what is in front of you.
+
 Postcards are not in the kit. Riders can have one printed after the trip (see Postcards and tips).
 
 ## The digital companion
@@ -62,7 +64,7 @@ The app is silent while riding and useful when you stop. For the pilot it is a w
 - **Map:** the same hand-drawn style as the paper map, with your live position and the waypoints.
 - **Postcards and tips nearby:** an approved postcard or tip appears in a list when you are within its radius (about 1.5 km to start, to tune on the scouting ride). Turn on location to see nearby entries.
 - **Stays:** all approved stay tips for the expedition, nearest first (straight-line distance calculated on the device — works offline). Without location they are still listed, without distance.
-- **More story:** extra context and local voices per waypoint. Audio only plays when you tap it.
+- **More story:** extra context and local voices per waypoint. Audio only plays when you tap it. Waypoint voices are printed as text in the story book; area voices are app only.
 - **Your own records:** photos, voice memos and notes, placed on your map.
 - **Help on request:** the waypoint as a Google Maps link, dead-end warnings for the area.
 - **Route import (optional):** riders who already use Strava or Komoot can import a GPX file to see their ride on the map.
