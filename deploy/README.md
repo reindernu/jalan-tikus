@@ -38,6 +38,26 @@ sudo -u www-data php8.4 artisan <command>
 
 Exception: `config:cache` and `optimize` run as `reinder`, because the release's `bootstrap/cache` belongs to `reinder`.
 
+## Seeding and admin users
+
+Run after the first deploy to staging, or after a database reset. From `current/api`, as `www-data`:
+
+```bash
+sudo -u www-data php8.4 artisan db:seed --class="Database\Seeders\DevSeeder"
+sudo -u www-data php8.4 artisan app:create-admin you@example.com --first-name=Reinder
+```
+
+`DevSeeder` throws if `APP_ENV=production`. Running it a second time is safe: every sub-seeder skips rows that already exist.
+
+`app:create-admin` creates a super-admin (prompts for a password) or, if the email is already in the database, promotes that user to super-admin.
+
+**Local (DDEV):**
+
+```bash
+ddev exec -d /var/www/html/api php artisan db:seed --class="Database\Seeders\DevSeeder"
+ddev exec -d /var/www/html/api php artisan app:create-admin you@example.com --first-name=Reinder
+```
+
 ## Failed release
 
 If the script prints *"Deploy failed after maintenance mode started"*, the site stays in maintenance on purpose: the database may be half-migrated.
