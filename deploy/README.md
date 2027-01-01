@@ -125,11 +125,21 @@ sudo supervisorctl start jalan-tikus-worker-<env>:*
 
 `start` requires the full sudo password. Passwordless sudo covers only `supervisorctl reread` and `supervisorctl update`.
 
+## Applying an Nginx config change
+
+The configs live in `deploy/nginx/`. Copy the changed file to the server, review the diff, copy it into place, then test and reload:
+
+```bash
+scp deploy/nginx/jalan-tikus-<env>.conf <server>:/tmp/
+ssh <server>
+diff /tmp/jalan-tikus-<env>.conf /etc/nginx/sites-available/jalan-tikus-<env>.conf
+sudo cp /tmp/jalan-tikus-<env>.conf /etc/nginx/sites-available/jalan-tikus-<env>.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
 ## Production noindex (temporary)
 
-Production nginx was configured from a temporary copy of `deploy/nginx/pwa.conf` with the `# STAGING ONLY` marker removed from the `X-Robots-Tag` line and the `/robots.txt` block. Production therefore serves `noindex` and `Disallow: /`.
-
-The repo template still marks those lines staging-only, so a plain re-render of `pwa.conf` for production would drop `noindex`. **At step 11**, re-render production from the unmodified template to remove noindex and open the site to crawlers.
+`deploy/nginx/jalan-tikus-production.conf` includes `X-Robots-Tag: noindex` and a `robots.txt` block, both marked `# remove at step 11`. **At step 11**, remove those two parts from the file, then copy it to the server and reload nginx (see "Applying an Nginx config change" above).
 
 ## Mail on staging
 
