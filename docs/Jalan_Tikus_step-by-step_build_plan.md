@@ -112,7 +112,7 @@ The pilot is built in 11 steps, in the order of the Technical plan, one Claude C
 - Step 1: one repo with `api/` and `pwa/`, and the new files (`CLAUDE.md`, `docs/`, `deploy/`, four workflow files).
 - Step 1: VPS user `reinder` with `www-data` as group on storage, as in VillaOps (proposal).
 - Step 1: Filament on the same host as the PWA, with Nginx sending `/api`, `/admin` and Filament's asset paths to Laravel (proposal); the alternative is a third subdomain.
-- Step 1: CSP decided 13 Dec 2026: on all paths; `/admin`, `/livewire` and `/filament` use a relaxed `script-src` because Filament needs inline and eval scripts. Checked on staging (admin login works); `deploy/nginx/pwa.conf` sets it per location. Known cosmetic issue: Filament's default avatar image from ui-avatars.com is blocked by `img-src`.
+- Step 1: CSP decided 13 Dec 2026: on all paths; `/admin`, `/livewire` and `/filament` use a relaxed `script-src` because Filament needs inline and eval scripts. Checked on staging (admin login works); `deploy/nginx/jalan-tikus-staging.conf` and `deploy/nginx/jalan-tikus-production.conf` set it per location. Known cosmetic issue: Filament's default avatar image from ui-avatars.com is blocked by `img-src`.
 - Step 1: the certificate and any existing `balicompass.net` Nginx block (see the check under Step 1).
 - Step 1: prompt limit of 10 (1a 3, 1b 2, 1c 5).
 - Step 4: Sanctum login hand-off settled in that step's spec.
